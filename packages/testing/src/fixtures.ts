@@ -5,11 +5,11 @@ import type { ActiveMQFixtures } from './activeMQ.js';
 import { activeMQFixtures } from './activeMQ.js';
 import type { ALBFixtures } from './alb.js';
 import { albFixtures } from './alb.js';
-import type { ApiGatewayLambdaAuthorizerFixtures } from './apiGatewayLambdaAuthorizer.js';
+import type { APIGatewayLambdaAuthorizerFixtures } from './apiGatewayLambdaAuthorizer.js';
 import { apiGatewayLambdaAuthorizerFixtures } from './apiGatewayLambdaAuthorizer.js';
-import type { ApiGatewayV1Fixtures } from './apiGatewayV1.js';
+import type { APIGatewayV1Fixtures } from './apiGatewayV1.js';
 import { apiGatewayV1Fixtures } from './apiGatewayV1.js';
-import type { ApiGatewayV2Fixtures } from './apiGatewayV2.js';
+import type { APIGatewayV2Fixtures } from './apiGatewayV2.js';
 import { apiGatewayV2Fixtures } from './apiGatewayV2.js';
 import type { AppSyncFixtures } from './appSync.js';
 import { appSyncFixtures } from './appSync.js';
@@ -60,9 +60,9 @@ import { webSocketFixtures } from './webSocket.js';
 
 export type TestFixtures = ActiveMQFixtures &
   ALBFixtures &
-  ApiGatewayLambdaAuthorizerFixtures &
-  ApiGatewayV1Fixtures &
-  ApiGatewayV2Fixtures &
+  APIGatewayLambdaAuthorizerFixtures &
+  APIGatewayV1Fixtures &
+  APIGatewayV2Fixtures &
   AppSyncFixtures &
   CloudWatchLogsFixtures &
   CodeCommitFixtures &

@@ -1,16 +1,16 @@
-import { createApiGatewayV1Event, createApiGatewayV2Event } from '@latcher/testing';
+import { createAPIGatewayV1Event, createAPIGatewayV2Event } from '@latcher/testing';
 
 import { apiGatewayAdapter } from './apiGatewayAdapter.js';
 
 suite('apiGatewayAdapter', () => {
   suite('canHandleEvent', () => {
     test('returns true for a V2 event', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
       expect(apiGatewayAdapter.canHandleEvent(event)).toBe(true);
     });
 
     test('returns true for a V1 event', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       expect(apiGatewayAdapter.canHandleEvent(event)).toBe(true);
     });
 
@@ -25,7 +25,7 @@ suite('apiGatewayAdapter', () => {
 
   suite('normalize', () => {
     test('delegates to V2 adapter for V2 events', () => {
-      const event = createApiGatewayV2Event({ rawPath: '/v2-path', requestContext: { http: { method: 'GET' } } });
+      const event = createAPIGatewayV2Event({ rawPath: '/v2-path', requestContext: { http: { method: 'GET' } } });
 
       const normalized = apiGatewayAdapter.normalize(event);
 
@@ -34,7 +34,7 @@ suite('apiGatewayAdapter', () => {
     });
 
     test('delegates to V1 adapter for V1 events', () => {
-      const event = createApiGatewayV1Event({ path: '/v1-path', httpMethod: 'POST' });
+      const event = createAPIGatewayV1Event({ path: '/v1-path', httpMethod: 'POST' });
 
       const normalized = apiGatewayAdapter.normalize(event);
 
@@ -45,7 +45,7 @@ suite('apiGatewayAdapter', () => {
 
   suite('buildResult', () => {
     test('delegates to V2 adapter for V2 events', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
       const response = { statusCode: 200, body: 'ok', isBase64Encoded: false };
 
       const result = apiGatewayAdapter.buildResult(response, event);
@@ -54,7 +54,7 @@ suite('apiGatewayAdapter', () => {
     });
 
     test('delegates to V1 adapter for V1 events', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       const response = { statusCode: 200, body: 'ok', isBase64Encoded: false };
 
       const result = apiGatewayAdapter.buildResult(response, event);

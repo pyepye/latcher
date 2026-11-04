@@ -6,7 +6,7 @@ import type {
   APIGatewayProxyEventV2,
 } from 'aws-lambda';
 
-import { createApiGatewayV1Event, createApiGatewayV2Event } from '@latcher/testing';
+import { createAPIGatewayV1Event, createAPIGatewayV2Event } from '@latcher/testing';
 
 import { apiGatewayV1Adapter } from './apiGatewayV1Adapter.js';
 import { apiGatewayV2Adapter } from './apiGatewayV2Adapter.js';
@@ -65,7 +65,7 @@ interface V1RequestContext {
 }
 
 function restEvent(requestContext: V1RequestContext): APIGatewayProxyEvent {
-  const event = createApiGatewayV1Event();
+  const event = createAPIGatewayV1Event();
   const identity = { ...event.requestContext.identity, ...requestContext.identity };
   const mergedContext = { ...event.requestContext, authorizer: requestContext.authorizer, identity };
   return { ...event, requestContext: mergedContext };
@@ -80,7 +80,7 @@ function httpPayloadV2Event(requestContext: {
   authorizer?: Record<string, unknown>;
   authentication?: APIGatewayEventRequestContextV2['authentication'];
 }): APIGatewayProxyEventV2 {
-  const event = createApiGatewayV2Event();
+  const event = createAPIGatewayV2Event();
   const mergedContext = { ...event.requestContext, ...requestContext };
   return { ...event, requestContext: mergedContext };
 }

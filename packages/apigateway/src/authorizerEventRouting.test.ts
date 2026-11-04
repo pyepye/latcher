@@ -5,10 +5,10 @@ import type { Mock } from 'vitest';
 import { createLatcher } from '@latcher/base';
 import { Ok } from '@latcher/http';
 import {
-  createApiGatewayLambdaAuthorizerRequestV1Event,
-  createApiGatewayLambdaAuthorizerRequestV2Event,
-  createApiGatewayV1Event,
-  createApiGatewayV2Event,
+  createAPIGatewayLambdaAuthorizerRequestV1Event,
+  createAPIGatewayLambdaAuthorizerRequestV2Event,
+  createAPIGatewayV1Event,
+  createAPIGatewayV2Event,
   createMockContext,
 } from '@latcher/testing';
 
@@ -37,7 +37,7 @@ suite('API Gateway authorizer and proxy events', () => {
   test('sends a V1 REQUEST authorizer event to the authorizer matcher, with APIGatewayMatcher first', async () => {
     const handler = createLatcher({ matchers: [apiMatcher, authorizerMatcher] }).handler();
 
-    const result = await handler(createApiGatewayLambdaAuthorizerRequestV1Event(), context, vi.fn());
+    const result = await handler(createAPIGatewayLambdaAuthorizerRequestV1Event(), context, vi.fn());
 
     expect(authorizerHandler).toHaveBeenCalledOnce();
     expect(httpHandler).not.toHaveBeenCalled();
@@ -47,7 +47,7 @@ suite('API Gateway authorizer and proxy events', () => {
   test('sends a V2 REQUEST authorizer event to the authorizer matcher, with APIGatewayMatcher first', async () => {
     const handler = createLatcher({ matchers: [apiMatcher, authorizerMatcher] }).handler();
 
-    const result = await handler(createApiGatewayLambdaAuthorizerRequestV2Event(), context, vi.fn());
+    const result = await handler(createAPIGatewayLambdaAuthorizerRequestV2Event(), context, vi.fn());
 
     expect(authorizerHandler).toHaveBeenCalledOnce();
     expect(httpHandler).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ suite('API Gateway authorizer and proxy events', () => {
   test('sends a V1 proxy event to the HTTP matcher, with the authorizer matcher first', async () => {
     const handler = createLatcher({ matchers: [authorizerMatcher, apiMatcher] }).handler();
 
-    const result = await handler(createApiGatewayV1Event({ path: '/', httpMethod: 'GET' }), context, vi.fn());
+    const result = await handler(createAPIGatewayV1Event({ path: '/', httpMethod: 'GET' }), context, vi.fn());
 
     expect(httpHandler).toHaveBeenCalledOnce();
     expect(authorizerHandler).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ suite('API Gateway authorizer and proxy events', () => {
 
   test('sends a V2 proxy event to the HTTP matcher, with the authorizer matcher first', async () => {
     const handler = createLatcher({ matchers: [authorizerMatcher, apiMatcher] }).handler();
-    const event = createApiGatewayV2Event({ rawPath: '/', requestContext: { http: { method: 'GET' } } });
+    const event = createAPIGatewayV2Event({ rawPath: '/', requestContext: { http: { method: 'GET' } } });
 
     const result = await handler(event, context, vi.fn());
 

@@ -1,5 +1,5 @@
 import { type ErrorInput, Forbidden, HTTPException, Html, NoContent, Ok, Response, Unauthorized } from '@latcher/http';
-import { allEventBuilders, createApiGatewayV2Event, createMockSchema, test } from '@latcher/testing';
+import { allEventBuilders, createAPIGatewayV2Event, createMockSchema, test } from '@latcher/testing';
 
 import { APIGatewayMatcher, createAPIGatewayMatcher, defineRoute } from './APIGatewayMatcher.js';
 import type { HTTPMiddleware } from './types.js';
@@ -68,7 +68,7 @@ suite('APIGatewayMatcher', () => {
 
   suite('canHandleEvent', () => {
     test('returns true for a valid API Gateway V2 event', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
       expect(matcher.canHandleEvent(event)).toBe(true);
     });
 
@@ -771,11 +771,11 @@ suite('APIGatewayMatcher', () => {
 
 suite('APIGatewayMatcher.canHandleEvent', () => {
   const ownEvents = [
-    'createApiGatewayV1Event',
-    'createApiGatewayV2Event',
-    'createApiGatewayV2WithIAMAuthorizerEvent',
-    'createApiGatewayV2WithJWTAuthorizerEvent',
-    'createApiGatewayV2WithLambdaAuthorizerEvent',
+    'createAPIGatewayV1Event',
+    'createAPIGatewayV2Event',
+    'createAPIGatewayV2WithIAMAuthorizerEvent',
+    'createAPIGatewayV2WithJWTAuthorizerEvent',
+    'createAPIGatewayV2WithLambdaAuthorizerEvent',
   ];
 
   test.each(allEventBuilders())('%s', async (name, build) => {

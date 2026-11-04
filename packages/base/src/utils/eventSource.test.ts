@@ -1,7 +1,7 @@
 import * as testing from '@latcher/testing';
 import {
-  createApiGatewayLambdaAuthorizerRequestV1Event,
-  createApiGatewayLambdaAuthorizerTokenEvent,
+  createAPIGatewayLambdaAuthorizerRequestV1Event,
+  createAPIGatewayLambdaAuthorizerTokenEvent,
   createAppSyncEventsEvent,
   createKafkaRetryEvent,
   createS3TestEvent,
@@ -23,11 +23,11 @@ function check(event: object): boolean {
 
 suite('isKnownEventSource', () => {
   test('recognises a TOKEN Lambda authorizer event', () => {
-    expect(check(createApiGatewayLambdaAuthorizerTokenEvent())).toBe(true);
+    expect(check(createAPIGatewayLambdaAuthorizerTokenEvent())).toBe(true);
   });
 
   test('recognises a REQUEST Lambda authorizer event', () => {
-    expect(check(createApiGatewayLambdaAuthorizerRequestV1Event())).toBe(true);
+    expect(check(createAPIGatewayLambdaAuthorizerRequestV1Event())).toBe(true);
   });
 
   test('recognises a WebSocket event', () => {

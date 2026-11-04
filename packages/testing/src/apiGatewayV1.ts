@@ -5,16 +5,16 @@ import { deepMerge } from './deepMerge.js';
 import type { DeepPartial } from './deepPartial.js';
 import { type FixtureMap, fixture } from './fixtureHelper.js';
 
-export interface ApiGatewayV1HandlerEvent {
+export interface APIGatewayV1HandlerEvent {
   event: APIGatewayProxyEvent;
   context: Context;
 }
 
-export type ApiGatewayV1EventOverrides = Omit<DeepPartial<APIGatewayProxyEvent>, 'body'> & {
+export type APIGatewayV1EventOverrides = Omit<DeepPartial<APIGatewayProxyEvent>, 'body'> & {
   body?: string | Record<string, unknown> | null;
 };
 
-export function createApiGatewayV1Event(overrides: ApiGatewayV1EventOverrides = {}): APIGatewayProxyEvent {
+export function createAPIGatewayV1Event(overrides: APIGatewayV1EventOverrides = {}): APIGatewayProxyEvent {
   const { body: bodyOverride, ...restOverrides } = overrides;
   const hasBodyOverride = Object.hasOwn(overrides, 'body');
 
@@ -74,25 +74,25 @@ export function createApiGatewayV1Event(overrides: ApiGatewayV1EventOverrides = 
   return deepMerge(defaults, restOverrides);
 }
 
-export interface CreateApiGatewayV1HandlerEventOptions {
-  event?: ApiGatewayV1EventOverrides;
+export interface CreateAPIGatewayV1HandlerEventOptions {
+  event?: APIGatewayV1EventOverrides;
   context?: Partial<Context>;
 }
 
-export function createApiGatewayV1HandlerEvent(
-  options: CreateApiGatewayV1HandlerEventOptions = {},
-): ApiGatewayV1HandlerEvent {
-  const event = createApiGatewayV1Event(options.event);
+export function createAPIGatewayV1HandlerEvent(
+  options: CreateAPIGatewayV1HandlerEventOptions = {},
+): APIGatewayV1HandlerEvent {
+  const event = createAPIGatewayV1Event(options.event);
   const context = createMockContext(options.context);
   return { event, context };
 }
 
-export interface ApiGatewayV1Fixtures {
-  apiGatewayV1Event: (overrides?: ApiGatewayV1EventOverrides) => APIGatewayProxyEvent;
-  apiGatewayV1HandlerEvent: (options?: CreateApiGatewayV1HandlerEventOptions) => ApiGatewayV1HandlerEvent;
+export interface APIGatewayV1Fixtures {
+  apiGatewayV1Event: (overrides?: APIGatewayV1EventOverrides) => APIGatewayProxyEvent;
+  apiGatewayV1HandlerEvent: (options?: CreateAPIGatewayV1HandlerEventOptions) => APIGatewayV1HandlerEvent;
 }
 
-export const apiGatewayV1Fixtures: FixtureMap<ApiGatewayV1Fixtures> = {
-  apiGatewayV1Event: fixture(createApiGatewayV1Event),
-  apiGatewayV1HandlerEvent: fixture(createApiGatewayV1HandlerEvent),
+export const apiGatewayV1Fixtures: FixtureMap<APIGatewayV1Fixtures> = {
+  apiGatewayV1Event: fixture(createAPIGatewayV1Event),
+  apiGatewayV1HandlerEvent: fixture(createAPIGatewayV1HandlerEvent),
 };

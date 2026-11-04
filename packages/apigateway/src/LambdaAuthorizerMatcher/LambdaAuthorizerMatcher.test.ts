@@ -1,9 +1,9 @@
 import {
   allEventBuilders,
-  createApiGatewayLambdaAuthorizerRequestHttpApiV1Event,
-  createApiGatewayLambdaAuthorizerRequestV1Event,
-  createApiGatewayLambdaAuthorizerRequestV2Event,
-  createApiGatewayLambdaAuthorizerTokenEvent,
+  createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event,
+  createAPIGatewayLambdaAuthorizerRequestV1Event,
+  createAPIGatewayLambdaAuthorizerRequestV2Event,
+  createAPIGatewayLambdaAuthorizerTokenEvent,
   test,
 } from '@latcher/testing';
 
@@ -33,22 +33,22 @@ suite('LambdaAuthorizerMatcher', () => {
 
   suite('canHandleEvent', () => {
     test('returns true for a valid TOKEN event', () => {
-      const event = createApiGatewayLambdaAuthorizerTokenEvent();
+      const event = createAPIGatewayLambdaAuthorizerTokenEvent();
       expect(matcher.canHandleEvent(event)).toBe(true);
     });
 
     test('returns true for a valid REQUEST V1 event', () => {
-      const event = createApiGatewayLambdaAuthorizerRequestV1Event();
+      const event = createAPIGatewayLambdaAuthorizerRequestV1Event();
       expect(matcher.canHandleEvent(event)).toBe(true);
     });
 
     test('returns true for a valid REQUEST V2 event', () => {
-      const event = createApiGatewayLambdaAuthorizerRequestV2Event();
+      const event = createAPIGatewayLambdaAuthorizerRequestV2Event();
       expect(matcher.canHandleEvent(event)).toBe(true);
     });
 
     test('returns true for an HTTP API payload 1.0 REQUEST event', () => {
-      const event = createApiGatewayLambdaAuthorizerRequestHttpApiV1Event();
+      const event = createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event();
       expect(matcher.canHandleEvent(event)).toBe(true);
     });
 
@@ -428,7 +428,7 @@ suite('LambdaAuthorizerMatcher', () => {
           generatePolicy('user', 'Allow', 'arn:...'),
         ),
       );
-      const event = createApiGatewayLambdaAuthorizerTokenEvent({
+      const event = createAPIGatewayLambdaAuthorizerTokenEvent({
         authorizationToken: 'Bearer secret',
         methodArn: 'arn:aws:execute-api:eu-west-2:1:api/prod/GET/items',
       });
@@ -452,7 +452,7 @@ suite('LambdaAuthorizerMatcher', () => {
           generatePolicy('user', 'Allow', 'arn:...'),
         ),
       );
-      const event = createApiGatewayLambdaAuthorizerRequestV1Event({
+      const event = createAPIGatewayLambdaAuthorizerRequestV1Event({
         httpMethod: 'GET',
         path: '/items/42',
         headers: { 'X-Api-Key': 'valid-key' },
@@ -479,7 +479,7 @@ suite('LambdaAuthorizerMatcher', () => {
           generatePolicy('user', 'Allow', 'arn:...'),
         ),
       );
-      const event = createApiGatewayLambdaAuthorizerRequestHttpApiV1Event({
+      const event = createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event({
         methodArn: 'arn:aws:execute-api:eu-west-2:123456789012:abc123/$default/PATCH/inventory/brk-9',
         httpMethod: 'PATCH',
         path: '/inventory/brk-9',
@@ -509,7 +509,7 @@ suite('LambdaAuthorizerMatcher', () => {
         ),
       );
 
-      await matcher.handleEvent(createApiGatewayLambdaAuthorizerRequestHttpApiV1Event(), context());
+      await matcher.handleEvent(createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event(), context());
 
       expect(custom).toHaveBeenCalledWith(expect.objectContaining({ type: 'REQUEST' }));
       expect(custom.mock.calls[0]?.[0]).not.toHaveProperty('authorizationToken');
@@ -530,8 +530,8 @@ suite('LambdaAuthorizerMatcher', () => {
         )
         .request({ handler: publicHandler });
 
-      const allowed = createApiGatewayLambdaAuthorizerRequestV1Event({ headers: { 'x-api-key': 'valid-key' } });
-      const refused = createApiGatewayLambdaAuthorizerRequestV1Event({ headers: {} });
+      const allowed = createAPIGatewayLambdaAuthorizerRequestV1Event({ headers: { 'x-api-key': 'valid-key' } });
+      const refused = createAPIGatewayLambdaAuthorizerRequestV1Event({ headers: {} });
 
       await matcher.handleEvent(allowed, context());
       await matcher.handleEvent(refused, context());
@@ -543,7 +543,7 @@ suite('LambdaAuthorizerMatcher', () => {
 
   suite('buildRequest (private)', () => {
     test('builds token request with authorizationToken and methodArn as resourceArn', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerTokenEvent({
+      const event = createAPIGatewayLambdaAuthorizerTokenEvent({
         authorizationToken: 'Bearer secret',
         methodArn: 'arn:aws:execute-api:us-east-1:123:abc/prod/GET/items',
       });
@@ -562,7 +562,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('builds V1 request with lowercased headers, path, query, methodArn as resourceArn', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV1Event({
+      const event = createAPIGatewayLambdaAuthorizerRequestV1Event({
         path: '/users',
         httpMethod: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -587,7 +587,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('builds V2 request with headers, rawPath as path, query, routeArn as resourceArn', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV2Event({
+      const event = createAPIGatewayLambdaAuthorizerRequestV2Event({
         rawPath: '/items',
         headers: { authorization: 'Bearer token' },
         queryStringParameters: { limit: '5' },
@@ -612,7 +612,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('builds V2 request with lowercased headers', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV2Event({
+      const event = createAPIGatewayLambdaAuthorizerRequestV2Event({
         headers: { 'X-Api-Key': 'valid-key', Authorization: 'Bearer token' },
       });
       const mockContext = context();
@@ -624,7 +624,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('includes event and context in all request types', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerTokenEvent();
+      const event = createAPIGatewayLambdaAuthorizerTokenEvent();
       const mockContext = context();
 
       // @ts-expect-error - testing private method
@@ -635,7 +635,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('returns empty object for null headers in V1', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV1Event({ headers: null });
+      const event = createAPIGatewayLambdaAuthorizerRequestV1Event({ headers: null });
       const mockContext = context();
 
       // @ts-expect-error - testing private method
@@ -645,7 +645,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('returns empty object for null query in V1', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV1Event({ queryStringParameters: null });
+      const event = createAPIGatewayLambdaAuthorizerRequestV1Event({ queryStringParameters: null });
       const mockContext = context();
 
       // @ts-expect-error - testing private method
@@ -655,7 +655,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('returns empty object for undefined headers in V2', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV2Event({ headers: undefined });
+      const event = createAPIGatewayLambdaAuthorizerRequestV2Event({ headers: undefined });
       const mockContext = context();
 
       // @ts-expect-error - testing private method
@@ -665,7 +665,7 @@ suite('LambdaAuthorizerMatcher', () => {
     });
 
     test('returns empty object for undefined query in V2', ({ context }) => {
-      const event = createApiGatewayLambdaAuthorizerRequestV2Event({ queryStringParameters: undefined });
+      const event = createAPIGatewayLambdaAuthorizerRequestV2Event({ queryStringParameters: undefined });
       const mockContext = context();
 
       // @ts-expect-error - testing private method
@@ -1081,10 +1081,10 @@ suite('LambdaAuthorizerMatcher', () => {
 
 suite('LambdaAuthorizerMatcher.canHandleEvent', () => {
   const ownEvents = [
-    'createApiGatewayLambdaAuthorizerRequestHttpApiV1Event',
-    'createApiGatewayLambdaAuthorizerRequestV1Event',
-    'createApiGatewayLambdaAuthorizerRequestV2Event',
-    'createApiGatewayLambdaAuthorizerTokenEvent',
+    'createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event',
+    'createAPIGatewayLambdaAuthorizerRequestV1Event',
+    'createAPIGatewayLambdaAuthorizerRequestV2Event',
+    'createAPIGatewayLambdaAuthorizerTokenEvent',
   ];
 
   test.each(allEventBuilders())('%s', async (name, build) => {

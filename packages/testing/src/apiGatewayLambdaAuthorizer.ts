@@ -11,10 +11,10 @@ import { deepMerge } from './deepMerge.js';
 import type { DeepPartial } from './deepPartial.js';
 import { type FixtureMap, fixture } from './fixtureHelper.js';
 
-export type ApiGatewayLambdaAuthorizerTokenEventOverrides = DeepPartial<APIGatewayTokenAuthorizerEvent>;
+export type APIGatewayLambdaAuthorizerTokenEventOverrides = DeepPartial<APIGatewayTokenAuthorizerEvent>;
 
-export function createApiGatewayLambdaAuthorizerTokenEvent(
-  overrides: ApiGatewayLambdaAuthorizerTokenEventOverrides = {},
+export function createAPIGatewayLambdaAuthorizerTokenEvent(
+  overrides: APIGatewayLambdaAuthorizerTokenEventOverrides = {},
 ): APIGatewayTokenAuthorizerEvent {
   const defaults: APIGatewayTokenAuthorizerEvent = {
     type: 'TOKEN',
@@ -25,10 +25,10 @@ export function createApiGatewayLambdaAuthorizerTokenEvent(
   return deepMerge(defaults, overrides);
 }
 
-export type ApiGatewayLambdaAuthorizerRequestV1EventOverrides = DeepPartial<APIGatewayRequestAuthorizerEvent>;
+export type APIGatewayLambdaAuthorizerRequestV1EventOverrides = DeepPartial<APIGatewayRequestAuthorizerEvent>;
 
-export function createApiGatewayLambdaAuthorizerRequestV1Event(
-  overrides: ApiGatewayLambdaAuthorizerRequestV1EventOverrides = {},
+export function createAPIGatewayLambdaAuthorizerRequestV1Event(
+  overrides: APIGatewayLambdaAuthorizerRequestV1EventOverrides = {},
 ): APIGatewayRequestAuthorizerEvent {
   const defaults: APIGatewayRequestAuthorizerEvent = {
     type: 'REQUEST',
@@ -79,7 +79,7 @@ export function createApiGatewayLambdaAuthorizerRequestV1Event(
 
 // A repeated header or query param reaches this authorizer as its last value alone: API Gateway sends
 // neither multi-value map on payload format 1.0.
-export interface ApiGatewayLambdaAuthorizerRequestHttpApiV1Event {
+export interface APIGatewayLambdaAuthorizerRequestHttpApiV1Event {
   version: '1.0';
   type: 'REQUEST';
   methodArn: string;
@@ -95,13 +95,13 @@ export interface ApiGatewayLambdaAuthorizerRequestHttpApiV1Event {
   requestContext: Omit<APIGatewayEventRequestContextWithAuthorizer<undefined>, 'authorizer'>;
 }
 
-export type ApiGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides =
-  DeepPartial<ApiGatewayLambdaAuthorizerRequestHttpApiV1Event>;
+export type APIGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides =
+  DeepPartial<APIGatewayLambdaAuthorizerRequestHttpApiV1Event>;
 
-export function createApiGatewayLambdaAuthorizerRequestHttpApiV1Event(
-  overrides: ApiGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides = {},
-): ApiGatewayLambdaAuthorizerRequestHttpApiV1Event {
-  const defaults: ApiGatewayLambdaAuthorizerRequestHttpApiV1Event = {
+export function createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event(
+  overrides: APIGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides = {},
+): APIGatewayLambdaAuthorizerRequestHttpApiV1Event {
+  const defaults: APIGatewayLambdaAuthorizerRequestHttpApiV1Event = {
     version: '1.0',
     type: 'REQUEST',
     methodArn: 'arn:aws:execute-api:us-east-1:123456789012:abc123/$default/GET/resource',
@@ -152,10 +152,10 @@ export function createApiGatewayLambdaAuthorizerRequestHttpApiV1Event(
   return deepMerge(defaults, overrides);
 }
 
-export type ApiGatewayLambdaAuthorizerRequestV2EventOverrides = DeepPartial<APIGatewayRequestAuthorizerEventV2>;
+export type APIGatewayLambdaAuthorizerRequestV2EventOverrides = DeepPartial<APIGatewayRequestAuthorizerEventV2>;
 
-export function createApiGatewayLambdaAuthorizerRequestV2Event(
-  overrides: ApiGatewayLambdaAuthorizerRequestV2EventOverrides = {},
+export function createAPIGatewayLambdaAuthorizerRequestV2Event(
+  overrides: APIGatewayLambdaAuthorizerRequestV2EventOverrides = {},
 ): APIGatewayRequestAuthorizerEventV2 {
   const defaults: APIGatewayRequestAuthorizerEventV2 = {
     version: '2.0',
@@ -191,114 +191,114 @@ export function createApiGatewayLambdaAuthorizerRequestV2Event(
   return deepMerge(defaults, overrides);
 }
 
-export interface ApiGatewayLambdaAuthorizerTokenHandlerEvent {
+export interface APIGatewayLambdaAuthorizerTokenHandlerEvent {
   event: APIGatewayTokenAuthorizerEvent;
   context: Context;
 }
 
-export interface CreateApiGatewayLambdaAuthorizerTokenHandlerEventOptions {
-  event?: ApiGatewayLambdaAuthorizerTokenEventOverrides;
+export interface CreateAPIGatewayLambdaAuthorizerTokenHandlerEventOptions {
+  event?: APIGatewayLambdaAuthorizerTokenEventOverrides;
   context?: Partial<Context>;
 }
 
-export function createApiGatewayLambdaAuthorizerTokenHandlerEvent(
-  options: CreateApiGatewayLambdaAuthorizerTokenHandlerEventOptions = {},
-): ApiGatewayLambdaAuthorizerTokenHandlerEvent {
-  const event = createApiGatewayLambdaAuthorizerTokenEvent(options.event);
+export function createAPIGatewayLambdaAuthorizerTokenHandlerEvent(
+  options: CreateAPIGatewayLambdaAuthorizerTokenHandlerEventOptions = {},
+): APIGatewayLambdaAuthorizerTokenHandlerEvent {
+  const event = createAPIGatewayLambdaAuthorizerTokenEvent(options.event);
   const context = createMockContext(options.context);
   return { event, context };
 }
 
-export interface ApiGatewayLambdaAuthorizerRequestV1HandlerEvent {
+export interface APIGatewayLambdaAuthorizerRequestV1HandlerEvent {
   event: APIGatewayRequestAuthorizerEvent;
   context: Context;
 }
 
-export interface CreateApiGatewayLambdaAuthorizerRequestV1HandlerEventOptions {
-  event?: ApiGatewayLambdaAuthorizerRequestV1EventOverrides;
+export interface CreateAPIGatewayLambdaAuthorizerRequestV1HandlerEventOptions {
+  event?: APIGatewayLambdaAuthorizerRequestV1EventOverrides;
   context?: Partial<Context>;
 }
 
-export function createApiGatewayLambdaAuthorizerRequestV1HandlerEvent(
-  options: CreateApiGatewayLambdaAuthorizerRequestV1HandlerEventOptions = {},
-): ApiGatewayLambdaAuthorizerRequestV1HandlerEvent {
-  const event = createApiGatewayLambdaAuthorizerRequestV1Event(options.event);
+export function createAPIGatewayLambdaAuthorizerRequestV1HandlerEvent(
+  options: CreateAPIGatewayLambdaAuthorizerRequestV1HandlerEventOptions = {},
+): APIGatewayLambdaAuthorizerRequestV1HandlerEvent {
+  const event = createAPIGatewayLambdaAuthorizerRequestV1Event(options.event);
   const context = createMockContext(options.context);
   return { event, context };
 }
 
-export interface ApiGatewayLambdaAuthorizerRequestV2HandlerEvent {
+export interface APIGatewayLambdaAuthorizerRequestV2HandlerEvent {
   event: APIGatewayRequestAuthorizerEventV2;
   context: Context;
 }
 
-export interface CreateApiGatewayLambdaAuthorizerRequestV2HandlerEventOptions {
-  event?: ApiGatewayLambdaAuthorizerRequestV2EventOverrides;
+export interface CreateAPIGatewayLambdaAuthorizerRequestV2HandlerEventOptions {
+  event?: APIGatewayLambdaAuthorizerRequestV2EventOverrides;
   context?: Partial<Context>;
 }
 
-export function createApiGatewayLambdaAuthorizerRequestV2HandlerEvent(
-  options: CreateApiGatewayLambdaAuthorizerRequestV2HandlerEventOptions = {},
-): ApiGatewayLambdaAuthorizerRequestV2HandlerEvent {
-  const event = createApiGatewayLambdaAuthorizerRequestV2Event(options.event);
+export function createAPIGatewayLambdaAuthorizerRequestV2HandlerEvent(
+  options: CreateAPIGatewayLambdaAuthorizerRequestV2HandlerEventOptions = {},
+): APIGatewayLambdaAuthorizerRequestV2HandlerEvent {
+  const event = createAPIGatewayLambdaAuthorizerRequestV2Event(options.event);
   const context = createMockContext(options.context);
   return { event, context };
 }
 
-export interface ApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent {
-  event: ApiGatewayLambdaAuthorizerRequestHttpApiV1Event;
+export interface APIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent {
+  event: APIGatewayLambdaAuthorizerRequestHttpApiV1Event;
   context: Context;
 }
 
-export interface CreateApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEventOptions {
-  event?: ApiGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides;
+export interface CreateAPIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEventOptions {
+  event?: APIGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides;
   context?: Partial<Context>;
 }
 
-export function createApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent(
-  options: CreateApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEventOptions = {},
-): ApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent {
-  const event = createApiGatewayLambdaAuthorizerRequestHttpApiV1Event(options.event);
+export function createAPIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent(
+  options: CreateAPIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEventOptions = {},
+): APIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent {
+  const event = createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event(options.event);
   const context = createMockContext(options.context);
   return { event, context };
 }
 
-export interface ApiGatewayLambdaAuthorizerFixtures {
+export interface APIGatewayLambdaAuthorizerFixtures {
   apiGatewayLambdaAuthorizerTokenEvent: (
-    overrides?: ApiGatewayLambdaAuthorizerTokenEventOverrides,
+    overrides?: APIGatewayLambdaAuthorizerTokenEventOverrides,
   ) => APIGatewayTokenAuthorizerEvent;
   apiGatewayLambdaAuthorizerTokenHandlerEvent: (
-    options?: CreateApiGatewayLambdaAuthorizerTokenHandlerEventOptions,
-  ) => ApiGatewayLambdaAuthorizerTokenHandlerEvent;
+    options?: CreateAPIGatewayLambdaAuthorizerTokenHandlerEventOptions,
+  ) => APIGatewayLambdaAuthorizerTokenHandlerEvent;
   apiGatewayLambdaAuthorizerRequestV1Event: (
-    overrides?: ApiGatewayLambdaAuthorizerRequestV1EventOverrides,
+    overrides?: APIGatewayLambdaAuthorizerRequestV1EventOverrides,
   ) => APIGatewayRequestAuthorizerEvent;
   apiGatewayLambdaAuthorizerRequestV1HandlerEvent: (
-    options?: CreateApiGatewayLambdaAuthorizerRequestV1HandlerEventOptions,
-  ) => ApiGatewayLambdaAuthorizerRequestV1HandlerEvent;
+    options?: CreateAPIGatewayLambdaAuthorizerRequestV1HandlerEventOptions,
+  ) => APIGatewayLambdaAuthorizerRequestV1HandlerEvent;
   apiGatewayLambdaAuthorizerRequestV2Event: (
-    overrides?: ApiGatewayLambdaAuthorizerRequestV2EventOverrides,
+    overrides?: APIGatewayLambdaAuthorizerRequestV2EventOverrides,
   ) => APIGatewayRequestAuthorizerEventV2;
   apiGatewayLambdaAuthorizerRequestV2HandlerEvent: (
-    options?: CreateApiGatewayLambdaAuthorizerRequestV2HandlerEventOptions,
-  ) => ApiGatewayLambdaAuthorizerRequestV2HandlerEvent;
+    options?: CreateAPIGatewayLambdaAuthorizerRequestV2HandlerEventOptions,
+  ) => APIGatewayLambdaAuthorizerRequestV2HandlerEvent;
   apiGatewayLambdaAuthorizerRequestHttpApiV1Event: (
-    overrides?: ApiGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides,
-  ) => ApiGatewayLambdaAuthorizerRequestHttpApiV1Event;
+    overrides?: APIGatewayLambdaAuthorizerRequestHttpApiV1EventOverrides,
+  ) => APIGatewayLambdaAuthorizerRequestHttpApiV1Event;
   apiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent: (
-    options?: CreateApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEventOptions,
-  ) => ApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent;
+    options?: CreateAPIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEventOptions,
+  ) => APIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent;
 }
 
-export const apiGatewayLambdaAuthorizerFixtures: FixtureMap<ApiGatewayLambdaAuthorizerFixtures> = {
-  apiGatewayLambdaAuthorizerTokenEvent: fixture(createApiGatewayLambdaAuthorizerTokenEvent),
-  apiGatewayLambdaAuthorizerTokenHandlerEvent: fixture(createApiGatewayLambdaAuthorizerTokenHandlerEvent),
-  apiGatewayLambdaAuthorizerRequestV1Event: fixture(createApiGatewayLambdaAuthorizerRequestV1Event),
-  apiGatewayLambdaAuthorizerRequestV1HandlerEvent: fixture(createApiGatewayLambdaAuthorizerRequestV1HandlerEvent),
-  apiGatewayLambdaAuthorizerRequestV2Event: fixture(createApiGatewayLambdaAuthorizerRequestV2Event),
-  apiGatewayLambdaAuthorizerRequestV2HandlerEvent: fixture(createApiGatewayLambdaAuthorizerRequestV2HandlerEvent),
-  apiGatewayLambdaAuthorizerRequestHttpApiV1Event: fixture(createApiGatewayLambdaAuthorizerRequestHttpApiV1Event),
+export const apiGatewayLambdaAuthorizerFixtures: FixtureMap<APIGatewayLambdaAuthorizerFixtures> = {
+  apiGatewayLambdaAuthorizerTokenEvent: fixture(createAPIGatewayLambdaAuthorizerTokenEvent),
+  apiGatewayLambdaAuthorizerTokenHandlerEvent: fixture(createAPIGatewayLambdaAuthorizerTokenHandlerEvent),
+  apiGatewayLambdaAuthorizerRequestV1Event: fixture(createAPIGatewayLambdaAuthorizerRequestV1Event),
+  apiGatewayLambdaAuthorizerRequestV1HandlerEvent: fixture(createAPIGatewayLambdaAuthorizerRequestV1HandlerEvent),
+  apiGatewayLambdaAuthorizerRequestV2Event: fixture(createAPIGatewayLambdaAuthorizerRequestV2Event),
+  apiGatewayLambdaAuthorizerRequestV2HandlerEvent: fixture(createAPIGatewayLambdaAuthorizerRequestV2HandlerEvent),
+  apiGatewayLambdaAuthorizerRequestHttpApiV1Event: fixture(createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event),
   apiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent: fixture(
-    createApiGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent,
+    createAPIGatewayLambdaAuthorizerRequestHttpApiV1HandlerEvent,
   ),
 };

@@ -1,6 +1,6 @@
 import type { APIGatewayRequestAuthorizerEventV2 } from 'aws-lambda';
 
-import { createApiGatewayLambdaAuthorizerRequestHttpApiV1Event } from '@latcher/testing';
+import { createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event } from '@latcher/testing';
 
 import type { HttpApiRequestAuthorizerEventV1, LambdaAuthorizerEvent } from './types.js';
 
@@ -10,7 +10,7 @@ suite('LambdaAuthorizerEvent', () => {
   });
 
   test('the testing builder produces that shape', () => {
-    expectTypeOf(createApiGatewayLambdaAuthorizerRequestHttpApiV1Event()).toExtend<HttpApiRequestAuthorizerEventV1>();
+    expectTypeOf(createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event()).toExtend<HttpApiRequestAuthorizerEventV1>();
   });
 
   test('methodArn with version narrows to the payload 1.0 shape', () => {
@@ -19,7 +19,7 @@ suite('LambdaAuthorizerEvent', () => {
       return 'other shape';
     };
 
-    expect(resourceArnOf(createApiGatewayLambdaAuthorizerRequestHttpApiV1Event())).toContain('execute-api');
+    expect(resourceArnOf(createAPIGatewayLambdaAuthorizerRequestHttpApiV1Event())).toContain('execute-api');
   });
 
   // aws-lambda types APIGatewayRequestAuthorizerEventV2.version as string, so a version check alone

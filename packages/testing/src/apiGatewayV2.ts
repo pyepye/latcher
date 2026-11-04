@@ -11,16 +11,16 @@ import { deepMerge } from './deepMerge.js';
 import type { DeepPartial } from './deepPartial.js';
 import { type FixtureMap, fixture } from './fixtureHelper.js';
 
-export interface ApiGatewayV2HandlerEvent {
+export interface APIGatewayV2HandlerEvent {
   event: APIGatewayProxyEventV2;
   context: Context;
 }
 
-export type ApiGatewayV2EventOverrides = Omit<DeepPartial<APIGatewayProxyEventV2>, 'body'> & {
+export type APIGatewayV2EventOverrides = Omit<DeepPartial<APIGatewayProxyEventV2>, 'body'> & {
   body?: string | Record<string, unknown> | null;
 };
 
-export function createApiGatewayV2Event(overrides: ApiGatewayV2EventOverrides = {}): APIGatewayProxyEventV2 {
+export function createAPIGatewayV2Event(overrides: APIGatewayV2EventOverrides = {}): APIGatewayProxyEventV2 {
   const { body: bodyOverride, ...restOverrides } = overrides;
   const hasBodyOverride = Object.hasOwn(overrides, 'body');
 
@@ -64,41 +64,41 @@ export function createApiGatewayV2Event(overrides: ApiGatewayV2EventOverrides = 
   return deepMerge(defaults, restOverrides);
 }
 
-export interface CreateApiGatewayV2HandlerEventOptions {
-  event?: ApiGatewayV2EventOverrides;
+export interface CreateAPIGatewayV2HandlerEventOptions {
+  event?: APIGatewayV2EventOverrides;
   context?: Partial<Context>;
 }
 
-export function createApiGatewayV2HandlerEvent(
-  options: CreateApiGatewayV2HandlerEventOptions = {},
-): ApiGatewayV2HandlerEvent {
-  const event = createApiGatewayV2Event(options.event);
+export function createAPIGatewayV2HandlerEvent(
+  options: CreateAPIGatewayV2HandlerEventOptions = {},
+): APIGatewayV2HandlerEvent {
+  const event = createAPIGatewayV2Event(options.event);
   const context = createMockContext(options.context);
   return { event, context };
 }
 
-export interface ApiGatewayV2Fixtures {
-  apiGatewayV2Event: (overrides?: ApiGatewayV2EventOverrides) => APIGatewayProxyEventV2;
-  apiGatewayV2HandlerEvent: (options?: CreateApiGatewayV2HandlerEventOptions) => ApiGatewayV2HandlerEvent;
+export interface APIGatewayV2Fixtures {
+  apiGatewayV2Event: (overrides?: APIGatewayV2EventOverrides) => APIGatewayProxyEventV2;
+  apiGatewayV2HandlerEvent: (options?: CreateAPIGatewayV2HandlerEventOptions) => APIGatewayV2HandlerEvent;
 }
 
-export const apiGatewayV2Fixtures: FixtureMap<ApiGatewayV2Fixtures> = {
-  apiGatewayV2Event: fixture(createApiGatewayV2Event),
-  apiGatewayV2HandlerEvent: fixture(createApiGatewayV2HandlerEvent),
+export const apiGatewayV2Fixtures: FixtureMap<APIGatewayV2Fixtures> = {
+  apiGatewayV2Event: fixture(createAPIGatewayV2Event),
+  apiGatewayV2HandlerEvent: fixture(createAPIGatewayV2HandlerEvent),
 };
 
-export type ApiGatewayV2WithJWTAuthorizerEventOverrides = Omit<
+export type APIGatewayV2WithJWTAuthorizerEventOverrides = Omit<
   DeepPartial<APIGatewayProxyEventV2WithJWTAuthorizer>,
   'body'
 > & {
   body?: string | Record<string, unknown> | null;
 };
 
-export function createApiGatewayV2WithJWTAuthorizerEvent(
-  overrides: ApiGatewayV2WithJWTAuthorizerEventOverrides = {},
+export function createAPIGatewayV2WithJWTAuthorizerEvent(
+  overrides: APIGatewayV2WithJWTAuthorizerEventOverrides = {},
 ): APIGatewayProxyEventV2WithJWTAuthorizer {
   const { body: bodyOverride, ...restOverrides } = overrides;
-  const base = createApiGatewayV2Event({ body: bodyOverride });
+  const base = createAPIGatewayV2Event({ body: bodyOverride });
   const defaults: APIGatewayProxyEventV2WithJWTAuthorizer = {
     ...base,
     requestContext: {
@@ -116,18 +116,18 @@ export function createApiGatewayV2WithJWTAuthorizerEvent(
   return deepMerge(defaults, restOverrides);
 }
 
-export type ApiGatewayV2WithIAMAuthorizerEventOverrides = Omit<
+export type APIGatewayV2WithIAMAuthorizerEventOverrides = Omit<
   DeepPartial<APIGatewayProxyEventV2WithIAMAuthorizer>,
   'body'
 > & {
   body?: string | Record<string, unknown> | null;
 };
 
-export function createApiGatewayV2WithIAMAuthorizerEvent(
-  overrides: ApiGatewayV2WithIAMAuthorizerEventOverrides = {},
+export function createAPIGatewayV2WithIAMAuthorizerEvent(
+  overrides: APIGatewayV2WithIAMAuthorizerEventOverrides = {},
 ): APIGatewayProxyEventV2WithIAMAuthorizer {
   const { body: bodyOverride, ...restOverrides } = overrides;
-  const base = createApiGatewayV2Event({ body: bodyOverride });
+  const base = createAPIGatewayV2Event({ body: bodyOverride });
   const defaults: APIGatewayProxyEventV2WithIAMAuthorizer = {
     ...base,
     requestContext: {
@@ -148,18 +148,18 @@ export function createApiGatewayV2WithIAMAuthorizerEvent(
   return deepMerge(defaults, restOverrides);
 }
 
-export type ApiGatewayV2WithLambdaAuthorizerEventOverrides = Omit<
+export type APIGatewayV2WithLambdaAuthorizerEventOverrides = Omit<
   DeepPartial<APIGatewayProxyEventV2WithLambdaAuthorizer<Record<string, unknown>>>,
   'body'
 > & {
   body?: string | Record<string, unknown> | null;
 };
 
-export function createApiGatewayV2WithLambdaAuthorizerEvent(
-  overrides: ApiGatewayV2WithLambdaAuthorizerEventOverrides = {},
+export function createAPIGatewayV2WithLambdaAuthorizerEvent(
+  overrides: APIGatewayV2WithLambdaAuthorizerEventOverrides = {},
 ): APIGatewayProxyEventV2WithLambdaAuthorizer<Record<string, unknown>> {
   const { body: bodyOverride, ...restOverrides } = overrides;
-  const base = createApiGatewayV2Event({ body: bodyOverride });
+  const base = createAPIGatewayV2Event({ body: bodyOverride });
   const defaults: APIGatewayProxyEventV2WithLambdaAuthorizer<Record<string, unknown>> = {
     ...base,
     requestContext: {

@@ -1,7 +1,7 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 import { getLogger } from '@latcher/base';
-import { createApiGatewayV1Event, createMockContext } from '@latcher/testing';
+import { createAPIGatewayV1Event, createMockContext } from '@latcher/testing';
 
 import { createAPIGatewayMatcher } from './APIGatewayMatcher.js';
 import type { APIGatewayAuth, CognitoAuth, IamAuth, JwtAuth, LambdaAuth } from './auth.js';
@@ -176,7 +176,7 @@ suite('API Gateway auth presets', () => {
 
   suite('on the matcher', () => {
     const context = createMockContext();
-    const restEvent = createApiGatewayV1Event({
+    const restEvent = createAPIGatewayV1Event({
       path: '/orders',
       requestContext: { authorizer: { principalId: 'user-1', integrationLatency: 5, orgId: 'acme', seats: '3' } },
     });

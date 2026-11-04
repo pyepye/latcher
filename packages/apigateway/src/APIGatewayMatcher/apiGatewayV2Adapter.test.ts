@@ -1,11 +1,11 @@
-import { createApiGatewayLambdaAuthorizerRequestV2Event, createApiGatewayV2Event } from '@latcher/testing';
+import { createAPIGatewayLambdaAuthorizerRequestV2Event, createAPIGatewayV2Event } from '@latcher/testing';
 
 import { apiGatewayV2Adapter } from './apiGatewayV2Adapter.js';
 
 suite('apiGatewayV2Adapter', () => {
   suite('canHandleEvent', () => {
     test('returns true for a valid V2 event', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
       expect(apiGatewayV2Adapter.canHandleEvent(event)).toBe(true);
     });
 
@@ -22,7 +22,7 @@ suite('apiGatewayV2Adapter', () => {
     });
 
     test('returns false for a REQUEST authorizer event', () => {
-      const event = createApiGatewayLambdaAuthorizerRequestV2Event();
+      const event = createAPIGatewayLambdaAuthorizerRequestV2Event();
       expect(apiGatewayV2Adapter.canHandleEvent(event)).toBe(false);
     });
 
@@ -35,7 +35,7 @@ suite('apiGatewayV2Adapter', () => {
 
   suite('normalize', () => {
     test('extracts method, path, headers, query, body from V2 event', () => {
-      const event = createApiGatewayV2Event({
+      const event = createAPIGatewayV2Event({
         rawPath: '/items',
         headers: { 'content-type': 'application/json' },
         queryStringParameters: { page: '1' },
@@ -54,7 +54,7 @@ suite('apiGatewayV2Adapter', () => {
     });
 
     test('returns empty query when queryStringParameters is undefined', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
 
       const normalized = apiGatewayV2Adapter.normalize(event);
 
@@ -63,7 +63,7 @@ suite('apiGatewayV2Adapter', () => {
 
     test('keeps V2 comma-joined values as a single multi-value entry (no comma splitting)', () => {
       // API Gateway V2 joins repeated params itself; it is not split back apart
-      const event = createApiGatewayV2Event({
+      const event = createAPIGatewayV2Event({
         headers: { 'x-tag': 'a,b' },
         queryStringParameters: { tag: 'a,b' },
       });
@@ -78,7 +78,7 @@ suite('apiGatewayV2Adapter', () => {
 
   suite('buildResult', () => {
     test('converts finalized response to API Gateway V2 result', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
       const response = {
         statusCode: 200,
         body: '{"ok":true}',
@@ -97,7 +97,7 @@ suite('apiGatewayV2Adapter', () => {
     });
 
     test('passes a base64 body through with its flag', () => {
-      const event = createApiGatewayV2Event();
+      const event = createAPIGatewayV2Event();
       const body = Buffer.from([0x00, 0x01]).toString('base64');
 
       const result = apiGatewayV2Adapter.buildResult({ statusCode: 200, body, isBase64Encoded: true }, event);

@@ -1,11 +1,11 @@
-import { createApiGatewayLambdaAuthorizerRequestV1Event, createApiGatewayV1Event } from '@latcher/testing';
+import { createAPIGatewayLambdaAuthorizerRequestV1Event, createAPIGatewayV1Event } from '@latcher/testing';
 
 import { apiGatewayV1Adapter } from './apiGatewayV1Adapter.js';
 
 suite('apiGatewayV1Adapter', () => {
   suite('canHandleEvent', () => {
     test('returns true for a valid V1 event', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       expect(apiGatewayV1Adapter.canHandleEvent(event)).toBe(true);
     });
 
@@ -32,7 +32,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('returns false for a REQUEST authorizer event', () => {
-      const event = createApiGatewayLambdaAuthorizerRequestV1Event();
+      const event = createAPIGatewayLambdaAuthorizerRequestV1Event();
       expect(apiGatewayV1Adapter.canHandleEvent(event)).toBe(false);
     });
 
@@ -49,7 +49,7 @@ suite('apiGatewayV1Adapter', () => {
 
   suite('normalize', () => {
     test('extracts method, path, body from V1 event', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         httpMethod: 'POST',
         path: '/items',
         body: '{"name":"test"}',
@@ -63,7 +63,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('handles null headers', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       // @ts-expect-error - headers can be null in real V1 events
       event.headers = null;
 
@@ -73,7 +73,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('handles null multiValueHeaders', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       // @ts-expect-error - AWS does not allow null here, do we need this test
       event.multiValueHeaders = null;
 
@@ -83,7 +83,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('skips multiValueHeaders entries with null or empty values', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         multiValueHeaders: {
           'X-Empty': [],
           // @ts-expect-error - values can be null in the AWS type
@@ -98,7 +98,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('flattens headers to lowercase', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer token' },
       });
 
@@ -109,7 +109,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('returns empty query when queryStringParameters is null', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
 
       const normalized = apiGatewayV1Adapter.normalize(event);
 
@@ -117,7 +117,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('passes through query string parameters', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         queryStringParameters: { page: '1', limit: '10' },
       });
 
@@ -127,7 +127,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('reads repeated query params from multiValueQueryStringParameters', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         queryStringParameters: { tag: 'b' },
         multiValueQueryStringParameters: { tag: ['a', 'b'] },
       });
@@ -139,7 +139,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('exposes repeated headers from multiValueHeaders', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         multiValueHeaders: { 'Set-Cookie': ['a=1', 'b=2'] },
       });
 
@@ -149,7 +149,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('returns undefined body when event body is null', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
 
       const normalized = apiGatewayV1Adapter.normalize(event);
 
@@ -157,7 +157,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('uses last value from multiValueHeaders', () => {
-      const event = createApiGatewayV1Event({
+      const event = createAPIGatewayV1Event({
         multiValueHeaders: {
           'X-Custom': ['first', 'second', 'third'],
         },
@@ -171,7 +171,7 @@ suite('apiGatewayV1Adapter', () => {
 
   suite('buildResult', () => {
     test('converts finalized response to API Gateway V1 result', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       const response = {
         statusCode: 200,
         body: '{"ok":true}',
@@ -190,7 +190,7 @@ suite('apiGatewayV1Adapter', () => {
     });
 
     test('passes a base64 body through with its flag', () => {
-      const event = createApiGatewayV1Event();
+      const event = createAPIGatewayV1Event();
       const body = Buffer.from([0x00, 0x01]).toString('base64');
 
       const result = apiGatewayV1Adapter.buildResult({ statusCode: 200, body, isBase64Encoded: true }, event);
