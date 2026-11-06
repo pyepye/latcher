@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // packages/testing/src/documentdb.ts has a copy of DocumentDBOperationType, DocumentDBUpdateDescription,
 // DocumentDBChangeEvent, DocumentDBEventEntry and DocumentDBEvent. Change both together.

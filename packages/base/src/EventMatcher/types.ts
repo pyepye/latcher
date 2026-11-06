@@ -2,7 +2,7 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { MiddlewareCore } from '../middleware';
+import type { MiddlewareCore } from '../middleware/middleware.js';
 import type { TypeArg, TypeArgs } from '../utils/typeArgs.js';
 
 export interface EventFilterInput {

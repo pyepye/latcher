@@ -14,7 +14,8 @@ import type {
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type {
   CognitoDefaults,
@@ -185,7 +186,7 @@ export interface RouteInput<
 export interface RouteBuilder<TTrigger extends CognitoTriggerSource, TUserAttributes> {
   handle(
     handler: (request: RequestForTrigger<TTrigger, TUserAttributes>) => Promise<EventForTrigger<TTrigger>>,
-  ): TypedRouteDefinitionCore<TTrigger, TUserAttributes>;
+  ): TypedRouteDefinition<{ trigger: TTrigger; userAttributes: TUserAttributes }>;
 }
 
 export interface CognitoMatcherOptions {
@@ -215,6 +216,6 @@ interface TypedRouteDefinitionDefaults {
 }
 
 export type TypedRouteDefinition<T extends TypeArgs<T, TypedRouteDefinitionTypes>> = TypedRouteDefinitionCore<
-  Extract<TypeArg<T, 'trigger', TypedRouteDefinitionDefaults>, CognitoTriggerSource>,
+  T['trigger'],
   TypeArg<T, 'userAttributes', TypedRouteDefinitionDefaults>
 >;

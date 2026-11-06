@@ -1,8 +1,8 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { MiddlewareCore } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
-import type { KafkaFilters, KafkaRequestCore, KafkaRouteDefinitionCore } from './types.js';
+import type { KafkaFilters, KafkaRequestCore, KafkaRouteDefinition } from './types.js';
 
 export interface InternalRoute {
   filters: KafkaFilters;
@@ -21,5 +21,5 @@ export interface RouteInput<
 }
 
 export interface RouteBuilder<TValue> {
-  handle(handler: (request: KafkaRequestCore<TValue>) => Promise<void>): KafkaRouteDefinitionCore<TValue>;
+  handle(handler: (request: KafkaRequestCore<TValue>) => Promise<void>): KafkaRouteDefinition<{ value: TValue }>;
 }

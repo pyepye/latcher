@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   handleEventWithMiddleware,
   isKnownEventSource,
@@ -11,16 +10,19 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   StepFunctionsFilters,
   StepFunctionsHandlerCore,
   StepFunctionsMiddlewareCore,
   StepFunctionsRequestCore,
+  StepFunctionsRouteDefinition,
   StepFunctionsRouteDefinitionCore,
   StepFunctionsTaskTokenHandlerCore,
   StepFunctionsTaskTokenMiddlewareCore,
   StepFunctionsTaskTokenRequestCore,
+  StepFunctionsTaskTokenRouteDefinition,
   StepFunctionsTaskTokenRouteDefinitionCore,
 } from './types.js';
 
@@ -37,11 +39,11 @@ interface InternalRoute {
 }
 
 interface TaskTokenRouteBuilder<TInput> {
-  handle(handler: StepFunctionsTaskTokenHandlerCore<TInput>): StepFunctionsTaskTokenRouteDefinitionCore<TInput>;
+  handle(handler: StepFunctionsTaskTokenHandlerCore<TInput>): StepFunctionsTaskTokenRouteDefinition<{ input: TInput }>;
 }
 
 interface RegularRouteBuilder<TInput> {
-  handle(handler: StepFunctionsHandlerCore<TInput>): StepFunctionsRouteDefinitionCore<TInput>;
+  handle(handler: StepFunctionsHandlerCore<TInput>): StepFunctionsRouteDefinition<{ event: TInput }>;
 }
 
 // TaskToken route - when filters include taskToken: true
@@ -72,13 +74,13 @@ export function defineRoute(config: {
   return {
     handle(
       handler: StepFunctionsHandlerCore | StepFunctionsTaskTokenHandlerCore,
-    ): StepFunctionsRouteDefinitionCore | StepFunctionsTaskTokenRouteDefinitionCore {
+    ): StepFunctionsRouteDefinition<{ event: unknown }> | StepFunctionsTaskTokenRouteDefinition<{ input: unknown }> {
       return {
         filters: config.filters,
         eventSchema: config.eventSchema,
         middleware: config.middleware,
         handler,
-      } as StepFunctionsRouteDefinitionCore | StepFunctionsTaskTokenRouteDefinitionCore;
+      } as StepFunctionsRouteDefinition<{ event: unknown }> | StepFunctionsTaskTokenRouteDefinition<{ input: unknown }>;
     },
   } as TaskTokenRouteBuilder<unknown> | RegularRouteBuilder<unknown>;
 }

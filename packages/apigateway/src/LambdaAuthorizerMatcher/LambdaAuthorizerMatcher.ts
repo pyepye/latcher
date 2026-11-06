@@ -6,8 +6,9 @@ import type {
   Context,
 } from 'aws-lambda';
 
-import type { EventTypeMatcherCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { TypeArg, TypeArgs } from '@latcher/base';
 import { handleEventWithMiddleware, isObject, orderRoutesBySpecificity } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 import { buildValueMaps } from '@latcher/http';
 
 import { isAuthorizerResponse } from './response.js';
@@ -24,7 +25,9 @@ import type {
   LambdaAuthorizerMiddleware,
   LambdaAuthorizerRequest,
   LambdaAuthorizerRequestRequest,
+  LambdaAuthorizerResult,
   LambdaAuthorizerResultCore,
+  LambdaAuthorizerRouteDefinition,
   LambdaAuthorizerRouteDefinitionCore,
   LambdaAuthorizerTokenRequest,
   LambdaAuthorizerTypes,
@@ -54,7 +57,7 @@ interface RouteInput<TType extends AuthorizerType | undefined = AuthorizerType |
 interface RouteBuilder<TRequest, TContext extends LambdaAuthorizerContext> {
   handle(
     handler: (request: TRequest) => Promise<LambdaAuthorizerResultCore<TContext> | boolean>,
-  ): LambdaAuthorizerRouteDefinitionCore<TContext>;
+  ): LambdaAuthorizerRouteDefinition<{ context: TContext }>;
 }
 
 export function defineLambdaAuthorizerRoute<
@@ -64,7 +67,7 @@ export function defineLambdaAuthorizerRoute<
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
     handle(handler) {
-      return { ...config, handler } as LambdaAuthorizerRouteDefinitionCore<TContext>;
+      return { ...config, handler } as LambdaAuthorizerRouteDefinition<{ context: TContext }>;
     },
   };
 }
@@ -216,7 +219,7 @@ export class LambdaAuthorizerMatcher
     return this;
   }
 
-  async handleEvent(event: LambdaAuthorizerEvent, context: Context): Promise<LambdaAuthorizerResultCore> {
+  async handleEvent(event: LambdaAuthorizerEvent, context: Context): Promise<LambdaAuthorizerResult> {
     const request = this.buildRequest(event, context);
 
     const route = await this.matchRoute(request);

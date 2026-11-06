@@ -1,7 +1,7 @@
 import type { Context, LexV2Event, LexV2Result } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import { filterStringMatcher, handleEventWithMiddleware, isObject, orderRoutesBySpecificity } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   LexDialogCodeHookRouteDefinition,

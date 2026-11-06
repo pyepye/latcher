@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, JsonValue, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, JsonValue, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // packages/testing/src/appSync.ts has a copy of AppSyncEventsOperation, AppSyncEventsPublishedEventCore,
 // AppSyncEventsIdentity and AppSyncEventsEvent. Change both together.
@@ -133,7 +134,7 @@ export interface AppSyncEventsMatcherOptions {
 export interface AppSyncEventsRouteBuilder<TPayload = JsonValue> {
   handle(
     handler: (request: AppSyncEventsRequestCore<TPayload>) => Promise<unknown>,
-  ): AppSyncEventsRouteDefinitionCore<TPayload>;
+  ): AppSyncEventsRouteDefinition<{ payload: TPayload }>;
 }
 
 export interface InternalEventsRoute {

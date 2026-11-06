@@ -8,7 +8,6 @@ import type {
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -18,6 +17,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import type {
   SQSFilters,
@@ -27,6 +27,7 @@ import type {
   SQSMessageAttributeValue,
   SQSRecordHandlerCore,
   SQSRequestCore,
+  SQSRouteDefinition,
   SQSRouteDefinitionCore,
 } from './types.js';
 
@@ -53,7 +54,9 @@ interface RouteInput<
 }
 
 interface RouteBuilder<TBody, TMessageAttributes> {
-  handle(handler: SQSRecordHandlerCore<TBody, TMessageAttributes>): SQSRouteDefinitionCore<TBody, TMessageAttributes>;
+  handle(
+    handler: SQSRecordHandlerCore<TBody, TMessageAttributes>,
+  ): SQSRouteDefinition<{ body: TBody; messageAttributes: TMessageAttributes }>;
 }
 
 export function defineRoute<
@@ -66,8 +69,8 @@ export function defineRoute<
 >(config: RouteInput<TBodySchema, TMessageAttributesSchema>): RouteBuilder<TBody, TMessageAttributes> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): SQSRouteDefinitionCore<TBody, TMessageAttributes> {
-      return { ...config, handler } as SQSRouteDefinitionCore<TBody, TMessageAttributes>;
+    handle(handler): SQSRouteDefinition<{ body: TBody; messageAttributes: TMessageAttributes }> {
+      return { ...config, handler } as SQSRouteDefinition<{ body: TBody; messageAttributes: TMessageAttributes }>;
     },
   };
 }

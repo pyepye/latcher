@@ -1,7 +1,7 @@
 import type { Context, SESEvent, SESEventRecord, SESMail, SESReceipt } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import { filterStringMatcher, handleEventWithMiddleware, isObject, orderRoutesBySpecificity } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   SESDisposition,

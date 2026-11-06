@@ -1,3 +1,5 @@
+export type { JsonValue } from '@latcher/base';
+
 export {
   AppSyncEventsMatcher,
   createAppSyncEventsMatcher,

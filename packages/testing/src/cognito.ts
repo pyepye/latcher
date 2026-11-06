@@ -79,7 +79,7 @@ export function createCognitoPreSignUpEvent(overrides: CognitoPreSignUpEventOver
 
 export function createCognitoPreSignUpHandlerEvent(
   options: { event?: CognitoPreSignUpEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<PreSignUpTriggerEvent> {
+): CognitoHandlerEvent<{ event: PreSignUpTriggerEvent }> {
   return { event: createCognitoPreSignUpEvent(options.event), context: createMockContext(options.context) };
 }
 
@@ -104,7 +104,7 @@ export function createCognitoPreAuthenticationEvent(
 
 export function createCognitoPreAuthenticationHandlerEvent(
   options: { event?: CognitoPreAuthenticationEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<PreAuthenticationTriggerEvent> {
+): CognitoHandlerEvent<{ event: PreAuthenticationTriggerEvent }> {
   return {
     event: createCognitoPreAuthenticationEvent(options.event),
     context: createMockContext(options.context),
@@ -132,7 +132,7 @@ export function createCognitoPostAuthenticationEvent(
 
 export function createCognitoPostAuthenticationHandlerEvent(
   options: { event?: CognitoPostAuthenticationEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<PostAuthenticationTriggerEvent> {
+): CognitoHandlerEvent<{ event: PostAuthenticationTriggerEvent }> {
   return {
     event: createCognitoPostAuthenticationEvent(options.event),
     context: createMockContext(options.context),
@@ -160,7 +160,7 @@ export function createCognitoPostConfirmationEvent(
 
 export function createCognitoPostConfirmationHandlerEvent(
   options: { event?: CognitoPostConfirmationEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<PostConfirmationTriggerEvent> {
+): CognitoHandlerEvent<{ event: PostConfirmationTriggerEvent }> {
   return {
     event: createCognitoPostConfirmationEvent(options.event),
     context: createMockContext(options.context),
@@ -188,7 +188,7 @@ export function createCognitoDefineAuthChallengeEvent(
 
 export function createCognitoDefineAuthChallengeHandlerEvent(
   options: { event?: CognitoDefineAuthChallengeEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<DefineAuthChallengeTriggerEvent> {
+): CognitoHandlerEvent<{ event: DefineAuthChallengeTriggerEvent }> {
   return {
     event: createCognitoDefineAuthChallengeEvent(options.event),
     context: createMockContext(options.context),
@@ -221,7 +221,7 @@ export function createCognitoCreateAuthChallengeEvent(
 
 export function createCognitoCreateAuthChallengeHandlerEvent(
   options: { event?: CognitoCreateAuthChallengeEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<CreateAuthChallengeTriggerEvent> {
+): CognitoHandlerEvent<{ event: CreateAuthChallengeTriggerEvent }> {
   return {
     event: createCognitoCreateAuthChallengeEvent(options.event),
     context: createMockContext(options.context),
@@ -255,7 +255,7 @@ export function createCognitoVerifyAuthChallengeResponseEvent(
 
 export function createCognitoVerifyAuthChallengeResponseHandlerEvent(
   options: { event?: CognitoVerifyAuthChallengeResponseEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<VerifyAuthChallengeResponseTriggerEvent> {
+): CognitoHandlerEvent<{ event: VerifyAuthChallengeResponseTriggerEvent }> {
   return {
     event: createCognitoVerifyAuthChallengeResponseEvent(options.event),
     context: createMockContext(options.context),
@@ -289,7 +289,7 @@ export function createCognitoCustomMessageEvent(
 
 export function createCognitoCustomMessageHandlerEvent(
   options: { event?: CognitoCustomMessageEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<CustomMessageTriggerEvent> {
+): CognitoHandlerEvent<{ event: CustomMessageTriggerEvent }> {
   return { event: createCognitoCustomMessageEvent(options.event), context: createMockContext(options.context) };
 }
 
@@ -319,7 +319,7 @@ export function createCognitoCustomEmailSenderEvent(
 
 export function createCognitoCustomEmailSenderHandlerEvent(
   options: { event?: CognitoCustomEmailSenderEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<CustomEmailSenderTriggerEvent> {
+): CognitoHandlerEvent<{ event: CustomEmailSenderTriggerEvent }> {
   return {
     event: createCognitoCustomEmailSenderEvent(options.event),
     context: createMockContext(options.context),
@@ -347,7 +347,7 @@ export function createCognitoPreTokenGenerationEvent(
 
 export function createCognitoPreTokenGenerationHandlerEvent(
   options: { event?: CognitoPreTokenGenerationEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<PreTokenGenerationTriggerEvent> {
+): CognitoHandlerEvent<{ event: PreTokenGenerationTriggerEvent }> {
   return {
     event: createCognitoPreTokenGenerationEvent(options.event),
     context: createMockContext(options.context),
@@ -375,7 +375,7 @@ export function createCognitoUserMigrationEvent(
 
 export function createCognitoUserMigrationHandlerEvent(
   options: { event?: CognitoUserMigrationEventOverrides; context?: Partial<Context> } = {},
-): CognitoHandlerEventCore<UserMigrationTriggerEvent> {
+): CognitoHandlerEvent<{ event: UserMigrationTriggerEvent }> {
   return { event: createCognitoUserMigrationEvent(options.event), context: createMockContext(options.context) };
 }
 

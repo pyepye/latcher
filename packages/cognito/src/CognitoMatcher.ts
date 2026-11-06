@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -10,6 +9,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   CognitoEvent,
@@ -50,6 +50,7 @@ import type {
   RequestForTrigger,
   RouteBuilder,
   RouteInput,
+  TypedRouteDefinition,
   TypedRouteDefinitionCore,
   UserAttributes,
   // UserMigration
@@ -78,7 +79,7 @@ export function defineRoute<
 >(config: RouteInput<TTrigger, TUserAttributesSchema, TUserAttributes>): RouteBuilder<TTrigger, TUserAttributes> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): TypedRouteDefinitionCore<TTrigger, TUserAttributes> {
+    handle(handler): TypedRouteDefinition<{ trigger: TTrigger; userAttributes: TUserAttributes }> {
       return {
         filters: config.filters as CognitoFiltersCore<TTrigger> | undefined,
         userAttributesSchema: config.userAttributesSchema as StandardSchemaV1<unknown, TUserAttributes> | undefined,

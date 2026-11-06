@@ -1,8 +1,8 @@
 import { gunzipSync } from 'node:zlib';
 import type { CloudWatchLogsDecodedData, CloudWatchLogsEvent, CloudWatchLogsEventData, Context } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import { filterStringMatcher, handleEventWithMiddleware, isObject, orderRoutesBySpecificity } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   CloudWatchLogsControlMessageRouteDefinition,

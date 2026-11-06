@@ -1,6 +1,6 @@
 import type { Context, S3BatchEvent, S3BatchEventTask, S3BatchResultResultCode } from 'aws-lambda';
 
-import type { MiddlewareCore } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { S3BatchResponse } from '../batchResponse.js';
 

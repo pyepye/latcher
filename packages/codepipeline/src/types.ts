@@ -3,7 +3,8 @@ import type { Artifact, CodePipelineEvent, Context, Credentials } from 'aws-lamb
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export interface CodePipelineRequestCore<TUserParameters = unknown> {
   jobId: string;

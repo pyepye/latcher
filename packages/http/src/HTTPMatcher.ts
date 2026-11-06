@@ -2,8 +2,9 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { TypeArg, TypeArgs } from '@latcher/base';
 import { handleEventWithMiddleware, logger, validateSchemaResult } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import type { AuthPresetCore } from './auth.js';
 import { HTTP_STATUS_CODES, statusName } from './constants.js';

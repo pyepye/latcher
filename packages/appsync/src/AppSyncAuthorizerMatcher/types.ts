@@ -1,6 +1,7 @@
 import type { AppSyncAuthorizerEvent, AppSyncAuthorizerResult, Context } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export type AppSyncAuthorizerResponse = AppSyncAuthorizerResult<Record<string, unknown>>;
 

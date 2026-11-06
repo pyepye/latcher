@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -10,6 +9,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import type { FiltersToRequest, InternalRoute, RouteBuilder, RouteInput } from './routeTypes.js';
 import type {
@@ -22,6 +22,7 @@ import type {
   DocumentDBMatcherOptions,
   DocumentDBReplaceRouteDefinitionCore,
   DocumentDBRequestCore,
+  DocumentDBRouteDefinition,
   DocumentDBRouteDefinitionCore,
   DocumentDBUpdateRouteDefinitionCore,
 } from './types.js';
@@ -48,7 +49,11 @@ export function defineRoute<
       handler: (
         request: FiltersToRequest<TFilters, TDocumentKey, TFullDocument, TFullDocumentBeforeChange>,
       ) => Promise<void>,
-    ): DocumentDBRouteDefinitionCore<TDocumentKey, TFullDocument, TFullDocumentBeforeChange> {
+    ): DocumentDBRouteDefinition<{
+      documentKey: TDocumentKey;
+      fullDocument: TFullDocument;
+      fullDocumentBeforeChange: TFullDocumentBeforeChange;
+    }> {
       // Casts bridge the narrowed RouteInput shape back to the public route definition.
       // Handler is contravariant in the request union: FiltersToRequest narrows the request,
       // but DocumentDBRouteDefinitionCore expects the full discriminated union.

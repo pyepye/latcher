@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -10,6 +9,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type { ConfigEvent, ConfigResponse } from '../types.js';
 import type {
@@ -18,6 +18,7 @@ import type {
   ConfigScheduledMiddlewareCore,
   ConfigScheduledRequestCore,
   ConfigScheduledRouteBuilder,
+  ConfigScheduledRouteDefinition,
   ConfigScheduledRouteDefinitionCore,
   ConfigScheduledRouteInput,
   InternalConfigScheduledRoute,
@@ -32,7 +33,7 @@ export function defineConfigScheduledRoute<
   return {
     handle(
       handler: (request: ConfigScheduledRequestCore<TParams>) => Promise<void>,
-    ): ConfigScheduledRouteDefinitionCore<TParams> {
+    ): ConfigScheduledRouteDefinition<{ ruleParameters: TParams }> {
       return {
         filters: config.filters,
         ruleParametersSchema: config.ruleParametersSchema as StandardSchemaV1<unknown, TParams> | undefined,

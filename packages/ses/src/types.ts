@@ -1,6 +1,7 @@
 import type { Context, SESEventRecord, SESMail, SESReceipt } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export type SESReceiptStatusValue = 'PASS' | 'FAIL' | 'GRAY' | 'PROCESSING_FAILED' | 'DISABLED';
 

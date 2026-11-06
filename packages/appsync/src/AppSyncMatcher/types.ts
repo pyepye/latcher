@@ -2,7 +2,8 @@ import type { AppSyncIdentity, AppSyncResolverEvent, Context } from 'aws-lambda'
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // ─── Resolver Types ──────────────────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ export interface AppSyncResolverRouteInput<
 export interface AppSyncResolverRouteBuilder<TArgs> {
   handle(
     handler: (request: AppSyncResolverRequestCore<TArgs>) => Promise<unknown>,
-  ): AppSyncResolverRouteDefinitionCore<TArgs>;
+  ): AppSyncResolverRouteDefinition<{ arguments: TArgs }>;
 }
 
 // ─── Internal Resolver Route ─────────────────────────────────────────────────

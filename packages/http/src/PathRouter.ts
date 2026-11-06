@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { MiddlewareCore } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { AuthPresetCore } from './auth.js';
 import type {

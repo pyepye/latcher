@@ -2,7 +2,8 @@ import type { SNSMessageAttributes as AWSSNSMessageAttributes, Context, SNSEvent
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export type SNSRawMessageAttributes = AWSSNSMessageAttributes;
 export type SNSMessageAttributeValue = string | Buffer;

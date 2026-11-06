@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { ConfigEvent } from '../types.js';
 
@@ -155,7 +156,7 @@ export interface InternalConfigRoute {
 export interface ConfigRouteBuilder<TConfig, TParams> {
   handle(
     handler: (request: ConfigRequestCore<TConfig, TParams> | ConfigOversizedRequestCore<TParams>) => Promise<void>,
-  ): ConfigRouteDefinitionCore<TConfig, TParams>;
+  ): ConfigRouteDefinition<{ configuration: TConfig; ruleParameters: TParams }>;
 }
 
 export interface ConfigRouteInput<

@@ -1,6 +1,7 @@
 import type { Context, S3EventRecord } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { S3IntelligentTieringEventName } from './intelligentTiering.js';
 import type { S3LifecycleExpirationEventName, S3LifecycleTransitionEventName } from './lifecycle.js';

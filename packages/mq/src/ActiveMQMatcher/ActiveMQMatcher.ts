@@ -1,6 +1,5 @@
 import type { Context } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -9,6 +8,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   ActiveMQBytesMessageRouteDefinition,
@@ -22,6 +22,7 @@ import type {
   ActiveMQMiddlewareCore,
   ActiveMQRequestCore,
   ActiveMQRouteBuilder,
+  ActiveMQRouteDefinition,
   ActiveMQRouteDefinitionCore,
   ActiveMQRouteInput,
   ActiveMQTextMessageRouteDefinitionCore,
@@ -33,13 +34,13 @@ export function defineActiveMQRoute<
 >(config: ActiveMQRouteInput<TBody, TMessageType>): ActiveMQRouteBuilder<TBody, TMessageType> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): ActiveMQRouteDefinitionCore<TBody, TMessageType> {
+    handle(handler): ActiveMQRouteDefinition<{ body: TBody; messageType: TMessageType }> {
       return {
         filters: config.filters,
         bodySchema: config.bodySchema,
         middleware: config.middleware,
         handler,
-      };
+      } as ActiveMQRouteDefinition<{ body: TBody; messageType: TMessageType }>;
     },
   };
 }

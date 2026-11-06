@@ -8,7 +8,8 @@ import type {
   Context,
 } from 'aws-lambda';
 
-import type { JsonValue, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { JsonValue, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // A repeated header or query param reaches this authorizer as its last value alone: API Gateway sends
 // neither multi-value map on payload format 1.0.

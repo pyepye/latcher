@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // --- AWS Event Types (not in @types/aws-lambda) ---
 
@@ -114,7 +115,7 @@ export interface RabbitMQRouteInput<
 }
 
 export interface RabbitMQRouteBuilder<TBody> {
-  handle(handler: (request: RabbitMQRequestCore<TBody>) => Promise<void>): RabbitMQRouteDefinitionCore<TBody>;
+  handle(handler: (request: RabbitMQRequestCore<TBody>) => Promise<void>): RabbitMQRouteDefinition<{ body: TBody }>;
 }
 
 export interface RabbitMQMatcherOptions {

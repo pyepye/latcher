@@ -1,7 +1,7 @@
 import type { Context, S3Event, S3EventRecord } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import { filterStringMatcher, handleEventWithMiddleware, isObject, orderRoutesBySpecificity } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type { FiltersToRequest, InternalRoute, RouteBuilder, RouteInput } from './routeTypes.js';
 import type { S3MatcherOptions, S3Middleware } from './types/common.js';

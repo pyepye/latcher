@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export interface StepFunctionsFilterInput {
   event: unknown;

@@ -2,7 +2,6 @@ export type {
   FilterStringMatcher,
   JsonValue,
   ValidationResult,
-  ValidationResultCore,
   ValidationResultTypes,
 } from './data.js';
 export { filterStringMatcher, isObject, safeJsonParse, validateSchema, validateSchemaResult } from './data.js';

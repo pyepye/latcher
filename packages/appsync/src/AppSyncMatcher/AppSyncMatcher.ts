@@ -2,7 +2,6 @@ import type { AppSyncResolverEvent, Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -11,6 +10,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   AppSyncBatchResult,
@@ -19,6 +19,7 @@ import type {
   AppSyncResolverMiddlewareCore,
   AppSyncResolverRequestCore,
   AppSyncResolverRouteBuilder,
+  AppSyncResolverRouteDefinition,
   AppSyncResolverRouteDefinitionCore,
   AppSyncResolverRouteInput,
   AppSyncSubscriptionInputCore,
@@ -53,7 +54,7 @@ export function defineRoute<TArgumentsSchema extends StandardSchemaV1 | undefine
   return {
     handle(
       handler: (request: AppSyncResolverRequestCore<TArgs>) => Promise<unknown>,
-    ): AppSyncResolverRouteDefinitionCore<TArgs> {
+    ): AppSyncResolverRouteDefinition<{ arguments: TArgs }> {
       return {
         filters: config.filters,
         argumentsSchema: config.argumentsSchema as StandardSchemaV1<unknown, TArgs> | undefined,

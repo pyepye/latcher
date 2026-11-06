@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -12,6 +11,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import type { InternalRoute, RouteBuilder, RouteInput } from './routeTypes.js';
 import type {
@@ -25,6 +25,7 @@ import type {
   KafkaRecordHeader,
   KafkaRequestCore,
   KafkaRetryEvent,
+  KafkaRouteDefinition,
   KafkaRouteDefinitionCore,
 } from './types.js';
 
@@ -34,7 +35,7 @@ export function defineRoute<
 >(config: RouteInput<TValueSchema, TValue>): RouteBuilder<TValue> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): KafkaRouteDefinitionCore<TValue> {
+    handle(handler): KafkaRouteDefinition<{ value: TValue }> {
       return {
         filters: config.filters,
         valueSchema: config.valueSchema as StandardSchemaV1<unknown, TValue> | undefined,

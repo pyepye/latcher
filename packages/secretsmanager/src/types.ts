@@ -1,6 +1,7 @@
 import type { Context, SecretsManagerRotationEvent, SecretsManagerRotationEventStep } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // Secrets Manager sends a fourth key that `SecretsManagerRotationEvent` does not type.
 // `PutSecretValue` needs it when a rotation assumes a role or crosses accounts.

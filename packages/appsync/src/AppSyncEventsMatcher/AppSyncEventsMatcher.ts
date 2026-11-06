@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -10,6 +9,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   AppSyncEventsEvent,
@@ -18,6 +18,7 @@ import type {
   AppSyncEventsPublishedEventCore,
   AppSyncEventsRequestCore,
   AppSyncEventsRouteBuilder,
+  AppSyncEventsRouteDefinition,
   AppSyncEventsRouteDefinitionCore,
   AppSyncEventsRouteInput,
   AppSyncPublishInputCore,
@@ -32,7 +33,7 @@ export function defineEventsRoute<TPayloadSchema extends StandardSchemaV1 | unde
   return {
     handle(
       handler: (request: AppSyncEventsRequestCore<PayloadOf<TPayloadSchema>>) => Promise<unknown>,
-    ): AppSyncEventsRouteDefinitionCore<PayloadOf<TPayloadSchema>> {
+    ): AppSyncEventsRouteDefinition<{ payload: PayloadOf<TPayloadSchema> }> {
       return {
         filters: config.filters ?? {},
         payloadSchema: config.payloadSchema,

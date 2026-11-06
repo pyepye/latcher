@@ -2,7 +2,8 @@ import type { Context, DynamoDBRecord, StreamRecord } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // Derive event name type from aws-lambda (excludes undefined)
 export type DynamoDBEventName = NonNullable<DynamoDBRecord['eventName']>;

@@ -1,6 +1,7 @@
 import type { ConnectContactFlowEvent, ConnectContactFlowResult, Context } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // The Connect service model, not the narrower unions aws-lambda carries. A contact can arrive on any
 // of these, so a filter has to be able to name them. packages/testing/src/connect.ts has a copy of

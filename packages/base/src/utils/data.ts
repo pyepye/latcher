@@ -84,7 +84,7 @@ export type ValidationResult<T extends TypeArgs<T, ValidationResultTypes>> = Val
 export async function validateSchemaResult<T>(
   data: T,
   schema: StandardSchemaV1 | undefined,
-): Promise<ValidationResultCore<T>> {
+): Promise<ValidationResult<{ data: T }>> {
   if (!schema) {
     return { success: true, data };
   }

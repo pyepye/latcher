@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // --- AWS Event Types (not in @types/aws-lambda) ---
 
@@ -155,7 +156,7 @@ export type ActiveMQRouteInput<TBody = unknown, TMessageType extends ActiveMQMes
 export interface ActiveMQRouteBuilder<TBody, TMessageType extends ActiveMQMessageType | undefined> {
   handle(
     handler: (request: MessageTypeToRequest<TMessageType, TBody>) => Promise<void>,
-  ): ActiveMQRouteDefinitionCore<TBody, TMessageType>;
+  ): ActiveMQRouteDefinition<{ body: TBody; messageType: TMessageType }>;
 }
 
 export interface ActiveMQMatcherOptions {

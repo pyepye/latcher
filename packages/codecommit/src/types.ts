@@ -1,6 +1,7 @@
 import type { Context } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 // AWS CodeCommit Lambda trigger event types
 // No @types/aws-lambda types exist for CodeCommit

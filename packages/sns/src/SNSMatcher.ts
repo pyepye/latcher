@@ -2,7 +2,7 @@ import type { Context, SNSEvent, SNSEventRecord } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -11,6 +11,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import type {
   SNSFilters,
@@ -20,6 +21,7 @@ import type {
   SNSRawMessageAttributes,
   SNSRecordHandlerCore,
   SNSRequestCore,
+  SNSRouteDefinition,
   SNSRouteDefinitionCore,
 } from './types.js';
 
@@ -46,7 +48,9 @@ interface RouteInput<
 }
 
 interface RouteBuilder<TBody, TMessageAttributes> {
-  handle(handler: SNSRecordHandlerCore<TBody, TMessageAttributes>): SNSRouteDefinitionCore<TBody, TMessageAttributes>;
+  handle(
+    handler: SNSRecordHandlerCore<TBody, TMessageAttributes>,
+  ): SNSRouteDefinition<{ body: TBody; messageAttributes: TMessageAttributes }>;
 }
 
 export function defineRoute<
@@ -59,8 +63,8 @@ export function defineRoute<
 >(config: RouteInput<TBodySchema, TMessageAttributesSchema>): RouteBuilder<TBody, TMessageAttributes> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): SNSRouteDefinitionCore<TBody, TMessageAttributes> {
-      return { ...config, handler } as SNSRouteDefinitionCore<TBody, TMessageAttributes>;
+    handle(handler): SNSRouteDefinition<{ body: TBody; messageAttributes: TMessageAttributes }> {
+      return { ...config, handler } as SNSRouteDefinition<{ body: TBody; messageAttributes: TMessageAttributes }>;
     },
   };
 }

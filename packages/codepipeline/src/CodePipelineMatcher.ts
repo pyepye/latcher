@@ -8,7 +8,6 @@ import type { CodePipelineEvent, Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -17,6 +16,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   CodePipelineFilterInputCore,
@@ -26,6 +26,7 @@ import type {
   CodePipelineMiddlewareCore,
   CodePipelineRequestCore,
   CodePipelineResponse,
+  CodePipelineRouteDefinition,
   CodePipelineRouteDefinitionCore,
 } from './types.js';
 
@@ -48,7 +49,9 @@ interface RouteInput<
 }
 
 interface RouteBuilder<TUserParameters> {
-  handle(handler: CodePipelineHandlerCore<TUserParameters>): CodePipelineRouteDefinitionCore<TUserParameters>;
+  handle(
+    handler: CodePipelineHandlerCore<TUserParameters>,
+  ): CodePipelineRouteDefinition<{ userParameters: TUserParameters }>;
 }
 
 export function defineRoute<
@@ -59,8 +62,8 @@ export function defineRoute<
 >(config: RouteInput<TUserParametersSchema, TUserParameters>): RouteBuilder<TUserParameters> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): CodePipelineRouteDefinitionCore<TUserParameters> {
-      return { ...config, handler } as CodePipelineRouteDefinitionCore<TUserParameters>;
+    handle(handler): CodePipelineRouteDefinition<{ userParameters: TUserParameters }> {
+      return { ...config, handler } as CodePipelineRouteDefinition<{ userParameters: TUserParameters }>;
     },
   };
 }

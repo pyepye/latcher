@@ -2,7 +2,8 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FilterStringMatcher, MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { FilterStringMatcher, TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { ConfigEvent } from '../types.js';
 
@@ -48,7 +49,7 @@ export interface InternalConfigScheduledRoute {
 export interface ConfigScheduledRouteBuilder<TParams> {
   handle(
     handler: (request: ConfigScheduledRequestCore<TParams>) => Promise<void>,
-  ): ConfigScheduledRouteDefinitionCore<TParams>;
+  ): ConfigScheduledRouteDefinition<{ ruleParameters: TParams }>;
 }
 
 export interface ConfigScheduledRouteInput<

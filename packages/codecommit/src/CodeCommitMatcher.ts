@@ -1,7 +1,7 @@
 import type { Context } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import { filterStringMatcher, handleEventWithMiddleware, isObject } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   CodeCommitEvent,

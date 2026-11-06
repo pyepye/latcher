@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   handleEventWithMiddleware,
   isObject,
@@ -11,6 +10,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import { isHTTPShapedResponse, isWebSocketResponse } from './response.js';
 import type {
@@ -25,7 +25,7 @@ import type {
   WebSocketMiddlewareCore,
   WebSocketRequestCore,
   WebSocketResult,
-  WebSocketRouteDefinitionCore,
+  WebSocketRouteDefinition,
 } from './types.js';
 
 interface InternalRoute {
@@ -67,7 +67,7 @@ interface RouteInput<
 interface RouteBuilder<TRequest, TBody> {
   handle(
     handler: (request: TRequest) => Promise<WebSocketConnectResponse> | Promise<void>,
-  ): WebSocketRouteDefinitionCore<TBody>;
+  ): WebSocketRouteDefinition<{ body: TBody }>;
 }
 
 export function defineWebSocketRoute<
@@ -78,8 +78,8 @@ export function defineWebSocketRoute<
 >(config: RouteInput<TEventType, TRouteKey, TBodySchema>): RouteBuilder<FiltersToRequest<TEventType, TBody>, TBody> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): WebSocketRouteDefinitionCore<TBody> {
-      return { ...config, handler } as unknown as WebSocketRouteDefinitionCore<TBody>;
+    handle(handler): WebSocketRouteDefinition<{ body: TBody }> {
+      return { ...config, handler } as unknown as WebSocketRouteDefinition<{ body: TBody }>;
     },
   };
 }

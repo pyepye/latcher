@@ -37,7 +37,7 @@ export interface EventBridgeHandlerEvent {
 
 export type EventBridgeEventOverrides = DeepPartial<EventBridgeEventCore>;
 
-export function createEventBridgeEvent(overrides: EventBridgeEventOverrides = {}): EventBridgeEventCore {
+export function createEventBridgeEvent(overrides: EventBridgeEventOverrides = {}): EventBridgeEvent {
   const defaults: EventBridgeEventCore = {
     version: '0',
     id: crypto.randomUUID(),
@@ -67,7 +67,7 @@ export function createEventBridgeHandlerEvent(
 }
 
 export interface EventBridgeFixtures {
-  eventBridgeEvent: (overrides?: EventBridgeEventOverrides) => EventBridgeEventCore;
+  eventBridgeEvent: (overrides?: EventBridgeEventOverrides) => EventBridgeEvent;
   eventBridgeHandlerEvent: (options?: CreateEventBridgeHandlerEventOptions) => EventBridgeHandlerEvent;
 }
 

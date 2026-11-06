@@ -1,6 +1,7 @@
 import type { Context, LexV2Event, LexV2Result } from 'aws-lambda';
 
-import type { FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export type LexInvocationSource = LexV2Event['invocationSource'];
 

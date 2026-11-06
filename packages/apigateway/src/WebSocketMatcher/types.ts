@@ -6,7 +6,8 @@ import type {
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { MiddlewareCore, TypeArg, TypeArgs } from '@latcher/base';
+import type { TypeArg, TypeArgs } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 export interface WebSocketEvent
   extends APIGatewayProxyWebsocketEventV2WithRequestContext<APIGatewayEventWebsocketRequestContextV2> {
@@ -70,7 +71,7 @@ export interface WebSocketResult {
 }
 
 // A connect handler answers with a status code; message and disconnect handlers answer with nothing
-export type WebSocketHandlerCore<TBody = unknown> = (
+type WebSocketHandlerCore<TBody = unknown> = (
   request: WebSocketRequestCore<TBody>,
 ) => Promise<WebSocketConnectResponse> | Promise<void>;
 

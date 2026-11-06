@@ -3,7 +3,7 @@ import type { Context } from 'aws-lambda';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 import { NoRouteMatchedError } from '../errors';
-import type { EventTypeMatcherCore } from '../Latcher';
+import type { EventTypeMatcherCore } from '../Latcher/types.js';
 import { handleEventWithMiddleware } from '../middleware';
 import { isKnownEventSource, isObject, orderRoutesBySpecificity, validateSchema } from '../utils';
 import type {
@@ -12,6 +12,7 @@ import type {
   EventHandlerCore,
   EventMatcherMiddlewareCore,
   EventMatcherOptionsCore,
+  EventRouteDefinition,
   EventRouteDefinitionCore,
 } from './types.js';
 
@@ -34,7 +35,7 @@ interface EventRouteInput<TEventSchema extends StandardSchemaV1 | undefined = un
 interface EventRouteBuilder<TPayload, TResponse = unknown> {
   handle<TActualResponse extends TResponse>(
     handler: EventHandlerCore<TPayload, TActualResponse>,
-  ): EventRouteDefinitionCore<TPayload, TActualResponse>;
+  ): EventRouteDefinition<{ event: TPayload; response: TActualResponse }>;
 }
 
 export class EventMatcher<TResponse = unknown> implements EventTypeMatcherCore<unknown, TResponse> {
@@ -129,7 +130,7 @@ export function defineEventRoute<
   return {
     handle<TActualResponse extends TResponse>(
       handler: EventHandlerCore<ResolvedPayload, TActualResponse>,
-    ): EventRouteDefinitionCore<ResolvedPayload, TActualResponse> {
+    ): EventRouteDefinition<{ event: ResolvedPayload; response: TActualResponse }> {
       // Cast needed: generic type narrowing from builder input to route definition
       const eventSchema = config.eventSchema as EventRouteDefinitionCore<
         ResolvedPayload,

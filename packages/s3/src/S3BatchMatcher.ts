@@ -1,7 +1,7 @@
 import type { Context, S3BatchResult } from 'aws-lambda';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import { handleEventWithMiddleware, isObject } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type { S3BatchResponse } from './batchResponse.js';
 import { isS3BatchResponse } from './batchResponse.js';

@@ -8,7 +8,6 @@ import type {
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -18,6 +17,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type { FirehoseResponseResult } from './response.js';
 import { isFirehoseResponse } from './response.js';
@@ -27,6 +27,7 @@ import type {
   FirehoseMiddlewareCore,
   FirehoseRequestCore,
   FirehoseResponse,
+  FirehoseRouteDefinition,
   FirehoseRouteDefinitionCore,
 } from './types.js';
 
@@ -49,7 +50,7 @@ interface RouteInput<
 interface RouteBuilder<TData> {
   handle(
     handler: (request: FirehoseRequestCore<TData>) => Promise<FirehoseResponse>,
-  ): FirehoseRouteDefinitionCore<TData>;
+  ): FirehoseRouteDefinition<{ data: TData }>;
 }
 
 export function defineRoute<
@@ -59,7 +60,7 @@ export function defineRoute<
   return {
     handle(
       handler: (request: FirehoseRequestCore<TData>) => Promise<FirehoseResponse>,
-    ): FirehoseRouteDefinitionCore<TData> {
+    ): FirehoseRouteDefinition<{ data: TData }> {
       return {
         filters: config.filters as FirehoseFilters,
         dataSchema: config.dataSchema as StandardSchemaV1<unknown, TData> | undefined,

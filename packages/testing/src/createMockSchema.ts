@@ -19,11 +19,13 @@ export type MockSchema<T extends TypeArgs<T, MockSchemaTypes> = object> = MockSc
   TypeArg<T, 'output', MockSchemaDefaults>
 >;
 
-export function createMockSchema<TOutput = unknown>(): MockSchemaCore<TOutput>;
-export function createMockSchema<TOutput = unknown>(result: StandardSchemaV1.Result<TOutput>): MockSchemaCore<TOutput>;
+export function createMockSchema<TOutput = unknown>(): MockSchema<{ output: TOutput }>;
+export function createMockSchema<TOutput = unknown>(
+  result: StandardSchemaV1.Result<TOutput>,
+): MockSchema<{ output: TOutput }>;
 export function createMockSchema<TOutput = unknown>(
   result?: StandardSchemaV1.Result<TOutput>,
-): MockSchemaCore<TOutput> {
+): MockSchema<{ output: TOutput }> {
   return {
     '~standard': {
       version: 1,

@@ -3,7 +3,7 @@ import type { Context, DynamoDBBatchResponse, DynamoDBRecord, DynamoDBStreamEven
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, FilterStringMatcher, MiddlewareCore } from '@latcher/base';
+import type { FilterStringMatcher } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -12,6 +12,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import type {
   DynamoDBEventName,
@@ -22,6 +23,7 @@ import type {
   DynamoDBModifyRouteDefinitionCore,
   DynamoDBRemoveRouteDefinitionCore,
   DynamoDBRequestCore,
+  DynamoDBRouteDefinition,
   DynamoDBRouteDefinitionCore,
   DynamoDBViewType,
 } from './types.js';
@@ -107,7 +109,7 @@ interface RouteBuilder<
 > {
   handle(
     handler: (request: FiltersToRequest<TEventNames, TKeys, TNewItem, TOldItem>) => Promise<void>,
-  ): DynamoDBRouteDefinitionCore<TKeys, TNewItem, TOldItem>;
+  ): DynamoDBRouteDefinition<{ keys: TKeys; newImage: TNewItem; oldImage: TOldItem }>;
 }
 
 export function defineRoute<
@@ -128,7 +130,7 @@ export function defineRoute<
 ): RouteBuilder<TKeys, TNewItem, TOldItem, TEventNames> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): DynamoDBRouteDefinitionCore<TKeys, TNewItem, TOldItem> {
+    handle(handler): DynamoDBRouteDefinition<{ keys: TKeys; newImage: TNewItem; oldImage: TOldItem }> {
       // Casts needed: narrow generic input back to the public route definition shape (contravariance on handler union)
       const filters = config.filters as DynamoDBRouteDefinitionCore<TKeys, TNewItem, TOldItem>['filters'];
       const keysSchema = config.keysSchema as StandardSchemaV1<unknown, TKeys> | undefined;

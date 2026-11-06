@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { MiddlewareCore } from '@latcher/base';
+import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type {
   DocumentDBFilters,
@@ -9,7 +9,7 @@ import type {
   DocumentDBMiddlewareCore,
   DocumentDBOperationType,
   DocumentDBRequestCore,
-  DocumentDBRouteDefinitionCore,
+  DocumentDBRouteDefinition,
 } from './types.js';
 
 // Ops whose change events can carry fullDocument (delete is the only op that never has it)
@@ -108,7 +108,11 @@ export interface RouteBuilder<
     handler: (
       request: FiltersToRequest<TFilters, TDocumentKey, TFullDocument, TFullDocumentBeforeChange>,
     ) => Promise<void>,
-  ): DocumentDBRouteDefinitionCore<TDocumentKey, TFullDocument, TFullDocumentBeforeChange>;
+  ): DocumentDBRouteDefinition<{
+    documentKey: TDocumentKey;
+    fullDocument: TFullDocument;
+    fullDocumentBeforeChange: TFullDocumentBeforeChange;
+  }>;
 }
 
 export interface InternalRoute {

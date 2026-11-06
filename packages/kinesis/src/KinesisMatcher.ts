@@ -2,7 +2,6 @@ import type { Context, KinesisStreamBatchResponse, KinesisStreamEvent, KinesisSt
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -12,9 +11,16 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore, MiddlewareCore } from '@latcher/base/internal';
 
 import { deaggregateRecord, type UserRecord } from './deaggregate.js';
-import type { KinesisFilters, KinesisMatcherOptions, KinesisRequestCore, KinesisRouteDefinitionCore } from './types.js';
+import type {
+  KinesisFilters,
+  KinesisMatcherOptions,
+  KinesisRequestCore,
+  KinesisRouteDefinition,
+  KinesisRouteDefinitionCore,
+} from './types.js';
 
 interface InternalRoute {
   filters: KinesisFilters;
@@ -33,7 +39,7 @@ interface RouteInput<
 }
 
 interface RouteBuilder<TData> {
-  handle(handler: (request: KinesisRequestCore<TData>) => Promise<void>): KinesisRouteDefinitionCore<TData>;
+  handle(handler: (request: KinesisRequestCore<TData>) => Promise<void>): KinesisRouteDefinition<{ data: TData }>;
 }
 
 export function defineRoute<
@@ -41,7 +47,7 @@ export function defineRoute<
   TData = TDataSchema extends StandardSchemaV1 ? StandardSchemaV1.InferOutput<TDataSchema> : unknown,
 >(config: RouteInput<TDataSchema, TData>): RouteBuilder<TData> {
   return {
-    handle(handler: (request: KinesisRequestCore<TData>) => Promise<void>): KinesisRouteDefinitionCore<TData> {
+    handle(handler: (request: KinesisRequestCore<TData>) => Promise<void>): KinesisRouteDefinition<{ data: TData }> {
       return {
         filters: config.filters as KinesisFilters,
         dataSchema: config.dataSchema as StandardSchemaV1<unknown, TData> | undefined,

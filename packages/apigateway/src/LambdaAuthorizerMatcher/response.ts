@@ -1,6 +1,10 @@
 import type { APIGatewayAuthorizerResult } from 'aws-lambda';
 
-import type { LambdaAuthorizerContext, LambdaAuthorizerSimpleResultCore } from './types.js';
+import type {
+  LambdaAuthorizerContext,
+  LambdaAuthorizerSimpleResult,
+  LambdaAuthorizerSimpleResultCore,
+} from './types.js';
 
 export function isAuthorizerResponse(value: unknown): value is APIGatewayAuthorizerResult {
   if (typeof value !== 'object' || value === null) return false;
@@ -52,16 +56,16 @@ export function Deny(principalId: string, resource: string): APIGatewayAuthorize
 
 export function Authorized<TContext extends LambdaAuthorizerContext = LambdaAuthorizerContext>(
   context?: TContext,
-): LambdaAuthorizerSimpleResultCore<TContext> {
+): LambdaAuthorizerSimpleResult<{ context: TContext }> {
   const result: LambdaAuthorizerSimpleResultCore<TContext> = { isAuthorized: true };
 
   if (context) {
     result.context = context;
   }
 
-  return result;
+  return result as LambdaAuthorizerSimpleResult<{ context: TContext }>;
 }
 
-export function Denied(): LambdaAuthorizerSimpleResultCore {
+export function Denied(): LambdaAuthorizerSimpleResult {
   return { isAuthorized: false };
 }

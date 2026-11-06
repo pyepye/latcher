@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -10,6 +9,7 @@ import {
   orderRoutesBySpecificity,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   EventBridgeEventEnvelopeCore,
@@ -19,6 +19,7 @@ import type {
   EventBridgeMatcherOptions,
   EventBridgeMiddlewareCore,
   EventBridgeRequestCore,
+  EventBridgeRouteDefinition,
   EventBridgeRouteDefinitionCore,
   LookupDetailType,
 } from './types.js';
@@ -45,7 +46,7 @@ interface EventBridgeRouteInput<
 }
 
 interface EventBridgeRouteBuilder<TDetail> {
-  handle(handler: EventBridgeHandlerCore<TDetail>): EventBridgeRouteDefinitionCore<TDetail>;
+  handle(handler: EventBridgeHandlerCore<TDetail>): EventBridgeRouteDefinition<{ detail: TDetail }>;
 }
 
 export function defineRoute<
@@ -57,7 +58,7 @@ export function defineRoute<
     : LookupDetailType<TSources, TDetailTypes>,
 >(config: EventBridgeRouteInput<TDetailSchema, TSources, TDetailTypes, TDetail>): EventBridgeRouteBuilder<TDetail> {
   return {
-    handle(handler: EventBridgeHandlerCore<TDetail>): EventBridgeRouteDefinitionCore<TDetail> {
+    handle(handler: EventBridgeHandlerCore<TDetail>): EventBridgeRouteDefinition<{ detail: TDetail }> {
       // Cast needed: generic type narrowing from builder input to route definition
       const filters = config.filters as EventBridgeRouteDefinitionCore<TDetail>['filters'];
       const detailSchema = config.detailSchema as EventBridgeRouteDefinitionCore<TDetail>['detailSchema'];

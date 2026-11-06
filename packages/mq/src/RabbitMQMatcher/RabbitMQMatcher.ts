@@ -2,7 +2,6 @@ import type { Context } from 'aws-lambda';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { EventTypeMatcherCore } from '@latcher/base';
 import {
   filterStringMatcher,
   handleEventWithMiddleware,
@@ -11,6 +10,7 @@ import {
   safeJsonParse,
   validateSchema,
 } from '@latcher/base';
+import type { EventTypeMatcherCore } from '@latcher/base/internal';
 
 import type {
   RabbitMQEvent,
@@ -22,6 +22,7 @@ import type {
   RabbitMQMiddlewareCore,
   RabbitMQRequestCore,
   RabbitMQRouteBuilder,
+  RabbitMQRouteDefinition,
   RabbitMQRouteDefinitionCore,
   RabbitMQRouteInput,
 } from './types.js';
@@ -54,7 +55,7 @@ export function defineRabbitMQRoute<
 >(config: RabbitMQRouteInput<TBodySchema, TBody>): RabbitMQRouteBuilder<TBody> {
   return {
     // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-    handle(handler): RabbitMQRouteDefinitionCore<TBody> {
+    handle(handler): RabbitMQRouteDefinition<{ body: TBody }> {
       return {
         filters: config.filters as RabbitMQFilters,
         bodySchema: config.bodySchema as StandardSchemaV1<unknown, TBody> | undefined,
