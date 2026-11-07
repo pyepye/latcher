@@ -9,12 +9,12 @@ import { defineRoute, HTTPMatcher } from './HTTPMatcher.js';
 import { Html } from './html.js';
 import { Conflict, Created, Forbidden, NoContent, NotFound, Ok, TemporaryRedirect, Unauthorized } from './Response.js';
 import type {
-  ApiRequest,
   ErrorInput,
   FinalizedHTTPResponse,
   HandlerResponse,
   HTTPAdapter,
   HTTPMiddleware,
+  HTTPRequest,
   NormalizedHTTPEvent,
 } from './types.js';
 
@@ -508,7 +508,7 @@ suite('HTTPMatcher', () => {
       });
       await matcher.handleEvent(event, createMockContext());
 
-      const request = handler.mock.calls[0]?.[0] as ApiRequest;
+      const request = handler.mock.calls[0]?.[0] as HTTPRequest;
       expect(request.body).toEqual(png);
       expect(request.rawBody).toBe(png.toString('base64'));
       expect(request.isBase64Encoded).toBe(true);
@@ -1146,7 +1146,7 @@ suite('HTTPMatcher', () => {
       });
     });
 
-    test("answers 500 with the route's errors for a thrown ApiResponse whose body cannot be sent", async () => {
+    test("answers 500 with the route's errors for a thrown HTTPResponse whose body cannot be sent", async () => {
       htmlMatcher.get({ filters: { path: '/' }, handler: vi.fn().mockRejectedValue(Ok({ orderId: 'ord-1' })) });
 
       const result = await htmlMatcher.handleEvent(createMockEvent(), createMockContext());
@@ -1322,7 +1322,7 @@ suite('HTTPMatcher', () => {
       expect(result.statusCode).toBe(404);
     });
 
-    test('sends a thrown ApiResponse as it is', async () => {
+    test('sends a thrown HTTPResponse as it is', async () => {
       matcher.get({ filters: { path: '/' }, handler: vi.fn().mockRejectedValue(TemporaryRedirect('/orders/ord-2')) });
 
       const result = await matcher.handleEvent(createMockEvent(), createMockContext());
@@ -1423,7 +1423,7 @@ suite('HTTPMatcher', () => {
       let receivedBody: unknown;
       matcher.post({
         filters: { path: '/items' },
-        handler: async (request: ApiRequest): Promise<HandlerResponse> => {
+        handler: async (request: HTTPRequest): Promise<HandlerResponse> => {
           receivedBody = request.body;
           return NoContent();
         },
@@ -1440,7 +1440,7 @@ suite('HTTPMatcher', () => {
     test('a POST body read twice is parsed once', async () => {
       matcher.post({
         filters: { path: '/items' },
-        handler: async (request: ApiRequest): Promise<HandlerResponse> =>
+        handler: async (request: HTTPRequest): Promise<HandlerResponse> =>
           Ok({ first: request.body, second: request.body }),
       });
 
@@ -1462,7 +1462,7 @@ suite('HTTPMatcher', () => {
       matcher.post({
         filters: { path: '/items' },
         middleware: [replaceBody],
-        handler: async (request: ApiRequest): Promise<HandlerResponse> => {
+        handler: async (request: HTTPRequest): Promise<HandlerResponse> => {
           receivedBody = request.body;
           return NoContent();
         },
@@ -1484,7 +1484,7 @@ suite('HTTPMatcher', () => {
       matcher.post({
         filters: { path: '/items' },
         middleware: [spreadRequest],
-        handler: async (request: ApiRequest): Promise<HandlerResponse> => {
+        handler: async (request: HTTPRequest): Promise<HandlerResponse> => {
           receivedBody = request.body;
           return NoContent();
         },
@@ -1583,7 +1583,7 @@ suite('HTTPMatcher', () => {
       });
     });
 
-    test('runs responseSchema on a full 2xx ApiResponse', async () => {
+    test('runs responseSchema on a full 2xx HTTPResponse', async () => {
       const responseSchema = createMockSchema<{ orderId: string }>({ issues: [{ message: 'missing orderId' }] });
       const handler = vi.fn().mockResolvedValue({ statusCode: 202, body: { sku: 'brk-9' } });
       matcher.get({ filters: { path: '/orders' }, handler, responseSchema });

@@ -1,12 +1,12 @@
-import { type ApiRequest, type ApiResponse, NotFound, Ok } from '@latcher/alb';
+import { type HTTPRequest, type HTTPResponse, NotFound, Ok } from '@latcher/alb';
 import { logger } from '@latcher/base';
 
 import { RETURNS } from '../utils/returns.js';
 import type { TReturnAmendment } from '../utils/schemas.js';
 
 export async function amendReturn(
-  request: ApiRequest<{ path: { returnId: string }; body: TReturnAmendment }>,
-): Promise<ApiResponse<{ body: { returnId: string; units: number } }>> {
+  request: HTTPRequest<{ path: { returnId: string }; body: TReturnAmendment }>,
+): Promise<HTTPResponse<{ body: { returnId: string; units: number } }>> {
   const record = RETURNS[request.path.returnId];
   if (!record) throw NotFound(`Return ${request.path.returnId} does not exist`);
 

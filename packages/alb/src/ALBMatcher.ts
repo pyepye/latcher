@@ -5,14 +5,12 @@ import type {
   CorsConfig,
   DefineRouteFn,
   ErrorFunctions,
-  HTTPMatcherOptionsCore,
-  HTTPMiddlewareCore,
   HtmlMatcherErrors,
   ResponseBody,
   ResponseKind,
-  ResponseTypeOptionCore,
 } from '@latcher/http';
 import { createDefineRoute, HTTPMatcher } from '@latcher/http';
+import type { HTTPMatcherOptionsCore, HTTPMiddlewareCore, ResponseTypeOptionCore } from '@latcher/http/internal';
 
 import { albAdapter } from './albAdapter.js';
 

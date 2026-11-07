@@ -1,20 +1,17 @@
 import type { ALBEvent } from 'aws-lambda';
 
 import type { TypeArg, TypeArgs } from '@latcher/base';
+import type { AnyHTTPMethod, AnyResponseKind, JsonBody, PathParams, ResponseBody, ResponseKind } from '@latcher/http';
 import type {
-  AnyHttpMethod,
-  AnyResponseKind,
-  ApiHandlerCore,
-  ApiRequestCore,
   HTTPFilterInputCore,
   HTTPFiltersCore,
+  HTTPHandlerCore,
   HTTPMiddlewareCore,
-  JsonBody,
-  PathParams,
+  HTTPRequestCore,
   RouteDefinitionCore,
-} from '@latcher/http';
+} from '@latcher/http/internal';
 
-export interface ApiRequestTypes {
+export interface HTTPRequestTypes {
   path?: unknown;
   query?: unknown;
   auth?: undefined;
@@ -22,7 +19,7 @@ export interface ApiRequestTypes {
   event?: unknown;
 }
 
-interface ApiRequestDefaults {
+interface HTTPRequestDefaults {
   path: Record<string, string>;
   query: Record<string, string | undefined>;
   auth: undefined;
@@ -30,11 +27,11 @@ interface ApiRequestDefaults {
   event: ALBEvent;
 }
 
-export interface ApiHandlerTypes extends ApiRequestTypes {
+export interface HTTPHandlerTypes extends HTTPRequestTypes {
   response?: unknown;
 }
 
-interface ApiHandlerDefaults extends ApiRequestDefaults {
+interface HTTPHandlerDefaults extends HTTPRequestDefaults {
   response: JsonBody;
 }
 
@@ -49,14 +46,14 @@ interface HTTPMiddlewareDefaults {
 
 export interface HTTPFiltersTypes {
   pathPattern?: string;
-  method?: AnyHttpMethod;
+  method?: AnyHTTPMethod;
   auth?: unknown;
   event?: unknown;
 }
 
 interface HTTPFiltersDefaults {
   pathPattern: string;
-  method: AnyHttpMethod;
+  method: AnyHTTPMethod;
   auth: undefined;
   event: ALBEvent;
 }
@@ -78,7 +75,9 @@ export interface RouteDefinitionTypes {
   auth?: undefined;
   body?: unknown;
   response?: unknown;
-  method?: AnyHttpMethod;
+  method?: AnyHTTPMethod;
+  responseType?: ResponseKind;
+  contentType?: string;
   event?: unknown;
 }
 
@@ -87,29 +86,30 @@ interface RouteDefinitionDefaults {
   query: Record<string, string | undefined>;
   auth: undefined;
   body: unknown;
-  response: JsonBody;
-  method: AnyHttpMethod;
+  method: AnyHTTPMethod;
+  responseType: 'json';
+  contentType: string;
   event: ALBEvent;
 }
 
-export type ApiRequest<T extends TypeArgs<T, ApiRequestTypes> = object> = ApiRequestCore<
-  TypeArg<T, 'path', ApiRequestDefaults>,
-  TypeArg<T, 'query', ApiRequestDefaults>,
-  Extract<TypeArg<T, 'auth', ApiRequestDefaults>, undefined>,
-  TypeArg<T, 'body', ApiRequestDefaults>,
-  TypeArg<T, 'event', ApiRequestDefaults>
+export type HTTPRequest<T extends TypeArgs<T, HTTPRequestTypes> = object> = HTTPRequestCore<
+  TypeArg<T, 'path', HTTPRequestDefaults>,
+  TypeArg<T, 'query', HTTPRequestDefaults>,
+  Extract<TypeArg<T, 'auth', HTTPRequestDefaults>, undefined>,
+  TypeArg<T, 'body', HTTPRequestDefaults>,
+  TypeArg<T, 'event', HTTPRequestDefaults>
 >;
 
-export type ApiHandler<T extends TypeArgs<T, ApiHandlerTypes> = object> = ApiHandlerCore<
-  TypeArg<T, 'path', ApiHandlerDefaults>,
-  TypeArg<T, 'query', ApiHandlerDefaults>,
-  Extract<TypeArg<T, 'auth', ApiHandlerDefaults>, undefined>,
-  TypeArg<T, 'body', ApiHandlerDefaults>,
-  TypeArg<T, 'response', ApiHandlerDefaults>,
-  TypeArg<T, 'event', ApiHandlerDefaults>
+export type HTTPHandler<T extends TypeArgs<T, HTTPHandlerTypes> = object> = HTTPHandlerCore<
+  TypeArg<T, 'path', HTTPHandlerDefaults>,
+  TypeArg<T, 'query', HTTPHandlerDefaults>,
+  Extract<TypeArg<T, 'auth', HTTPHandlerDefaults>, undefined>,
+  TypeArg<T, 'body', HTTPHandlerDefaults>,
+  TypeArg<T, 'response', HTTPHandlerDefaults>,
+  TypeArg<T, 'event', HTTPHandlerDefaults>
 >;
 
-export type HTTPMiddleware<T extends TypeArgs<T, ApiHandlerTypes> = object> = HTTPMiddlewareCore<
+export type HTTPMiddleware<T extends TypeArgs<T, HTTPHandlerTypes> = object> = HTTPMiddlewareCore<
   TypeArg<T, 'path', HTTPMiddlewareDefaults>,
   TypeArg<T, 'query', HTTPMiddlewareDefaults>,
   Extract<TypeArg<T, 'auth', HTTPMiddlewareDefaults>, undefined>,
@@ -120,7 +120,7 @@ export type HTTPMiddleware<T extends TypeArgs<T, ApiHandlerTypes> = object> = HT
 
 export type HTTPFilters<T extends TypeArgs<T, HTTPFiltersTypes> = object> = HTTPFiltersCore<
   Extract<TypeArg<T, 'pathPattern', HTTPFiltersDefaults>, string>,
-  Extract<TypeArg<T, 'method', HTTPFiltersDefaults>, AnyHttpMethod>,
+  Extract<TypeArg<T, 'method', HTTPFiltersDefaults>, AnyHTTPMethod>,
   TypeArg<T, 'auth', HTTPFiltersDefaults>,
   TypeArg<T, 'event', HTTPFiltersDefaults>
 >;
@@ -136,10 +136,14 @@ export type RouteDefinition<T extends TypeArgs<T, RouteDefinitionTypes> = object
   TypeArg<T, 'query', RouteDefinitionDefaults>,
   Extract<TypeArg<T, 'auth', RouteDefinitionDefaults>, undefined>,
   TypeArg<T, 'body', RouteDefinitionDefaults>,
-  TypeArg<T, 'response', RouteDefinitionDefaults>,
-  Extract<TypeArg<T, 'method', RouteDefinitionDefaults>, AnyHttpMethod>,
+  TypeArg<
+    T,
+    'response',
+    { response: ResponseBody<Extract<TypeArg<T, 'responseType', RouteDefinitionDefaults>, ResponseKind>> }
+  >,
+  Extract<TypeArg<T, 'method', RouteDefinitionDefaults>, AnyHTTPMethod>,
   undefined,
-  'json',
-  string,
+  Extract<TypeArg<T, 'responseType', RouteDefinitionDefaults>, ResponseKind>,
+  Extract<TypeArg<T, 'contentType', RouteDefinitionDefaults>, string>,
   TypeArg<T, 'event', RouteDefinitionDefaults>
 >;

@@ -4,10 +4,10 @@ import { createMockContext, createMockSchema } from '@latcher/testing';
 import { type AuthPreset, noAuth } from './auth.js';
 import { HTTPMatcher } from './HTTPMatcher.js';
 import type {
-  ApiRequest,
   FinalizedHTTPResponse,
   HandlerResponse,
   HTTPAdapter,
+  HTTPRequest,
   NormalizedHTTPEvent,
   PathParams,
   ResponseBody,
@@ -17,8 +17,8 @@ type TeamAuth = { type: 'team'; team: string };
 type OrgAuth = { type: 'org'; org: string };
 type RawAuth = TeamAuth | OrgAuth | undefined;
 type Query = Record<string, string | undefined>;
-type MatcherRequest = ApiRequest<{ query: Query; auth: RawAuth }>;
-type ItemsRequest = ApiRequest<{ path: PathParams<'/items'>; query: Query; auth: TeamAuth; body: undefined }>;
+type MatcherRequest = HTTPRequest<{ query: Query; auth: RawAuth }>;
+type ItemsRequest = HTTPRequest<{ path: PathParams<'/items'>; query: Query; auth: TeamAuth; body: undefined }>;
 
 interface TeamEvent {
   method: string;

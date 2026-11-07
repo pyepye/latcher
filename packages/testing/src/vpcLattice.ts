@@ -5,10 +5,10 @@ import { deepMerge } from './deepMerge.js';
 import type { DeepPartial } from './deepPartial.js';
 import { type FixtureMap, fixture } from './fixtureHelper.js';
 
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS' | 'HEAD';
+type HTTPMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS' | 'HEAD';
 
 interface VPCLatticeEventV1 {
-  method: HttpMethod;
+  method: HTTPMethod;
   raw_path: string;
   body?: string;
   headers?: Record<string, string>;
@@ -39,7 +39,7 @@ interface VPCLatticeRequestContextV2 {
 
 interface VPCLatticeEventV2 {
   version: '2.0';
-  method: HttpMethod;
+  method: HTTPMethod;
   path: string;
   body?: string;
   headers?: Record<string, string[]>;

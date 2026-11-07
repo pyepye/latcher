@@ -14,8 +14,6 @@ import {
 import { Html } from './html.js';
 import { Conflict, Created, NoContent, NotFound, Ok, Response } from './Response.js';
 import type {
-  ApiHandler,
-  ApiRequest,
   Bytes,
   ErrorContext,
   ErrorInput,
@@ -24,7 +22,9 @@ import type {
   HTTPAdapter,
   HTTPFilterInput,
   HTTPFilters,
+  HTTPHandler,
   HTTPMiddleware,
+  HTTPRequest,
   JsonBody,
   NormalizedHTTPEvent,
   ResponseBody,
@@ -36,7 +36,7 @@ interface Item {
   name: string;
 }
 
-type ItemsRequest<TBody> = ApiRequest<{ path: Record<never, never>; body: TBody }>;
+type ItemsRequest<TBody> = HTTPRequest<{ path: Record<never, never>; body: TBody }>;
 
 function handlesUndefinedBody(_request: ItemsRequest<undefined>): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
@@ -95,25 +95,25 @@ suite('HTTP generic order', () => {
   type Query = Record<string, string | undefined>;
   type ItemAuth = { principalId: string };
 
-  test('ApiRequest takes auth after query and body after auth', () => {
+  test('HTTPRequest takes auth after query and body after auth', () => {
     expectTypeOf<
-      ApiRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>['auth']
+      HTTPRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>['auth']
     >().toEqualTypeOf<ItemAuth>();
     expectTypeOf<
-      ApiRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>['body']
+      HTTPRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>['body']
     >().toEqualTypeOf<Item>();
   });
 
-  test('ApiRequest defaults auth to unknown, which each matcher package narrows', () => {
-    expectTypeOf<ApiRequest<{ path: { id: string } }>['auth']>().toEqualTypeOf<unknown>();
+  test('HTTPRequest defaults auth to unknown, which each matcher package narrows', () => {
+    expectTypeOf<HTTPRequest<{ path: { id: string } }>['auth']>().toEqualTypeOf<unknown>();
   });
 
-  test('ApiHandler and HTTPMiddleware take the event after the response type', () => {
+  test('HTTPHandler and HTTPMiddleware take the event after the response type', () => {
     type OrderEvent = { orderId: string };
 
     expectTypeOf<
       Parameters<
-        ApiHandler<{
+        HTTPHandler<{
           path: { id: string };
           query: Query;
           auth: ItemAuth;
@@ -123,7 +123,7 @@ suite('HTTP generic order', () => {
         }>
       >[0]
     >().toEqualTypeOf<
-      ApiRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item; event: OrderEvent }>
+      HTTPRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item; event: OrderEvent }>
     >();
     expectTypeOf<
       Parameters<
@@ -137,22 +137,22 @@ suite('HTTP generic order', () => {
         }>
       >[0]
     >().toEqualTypeOf<
-      ApiRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item; event: OrderEvent }>
+      HTTPRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item; event: OrderEvent }>
     >();
   });
 
-  test('ApiHandler and HTTPMiddleware take auth after query', () => {
+  test('HTTPHandler and HTTPMiddleware take auth after query', () => {
     expectTypeOf<
-      Parameters<ApiHandler<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>[0]
-    >().toEqualTypeOf<ApiRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>();
+      Parameters<HTTPHandler<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>[0]
+    >().toEqualTypeOf<HTTPRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>();
     expectTypeOf<
       Parameters<HTTPMiddleware<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>[0]
-    >().toEqualTypeOf<ApiRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>();
+    >().toEqualTypeOf<HTTPRequest<{ path: { id: string }; query: Query; auth: ItemAuth; body: Item }>>();
   });
 });
 
 type TeamAuth = { type: 'team'; team: string } | undefined;
-type TeamRequest = ApiRequest<{ auth: TeamAuth }>;
+type TeamRequest = HTTPRequest<{ auth: TeamAuth }>;
 
 const teamAdapter: HTTPAdapter<{ event: unknown; result: unknown; auth: TeamAuth }> = {
   canHandleEvent: (event: unknown): event is unknown => event !== undefined,
@@ -220,7 +220,7 @@ interface ReturnEvent {
   returnId: string;
 }
 
-type ShipmentRequest = ApiRequest<{ auth: undefined; body: undefined; event: ShipmentEvent }>;
+type ShipmentRequest = HTTPRequest<{ auth: undefined; body: undefined; event: ShipmentEvent }>;
 
 const shipmentAdapter: HTTPAdapter<{ event: ShipmentEvent; result: unknown; auth: undefined }> = {
   canHandleEvent: (event: unknown): event is ShipmentEvent => event !== undefined,
@@ -243,18 +243,18 @@ function handlesShipment(_request: ShipmentRequest): Promise<HandlerResponse> {
 }
 
 function handlesReturn(
-  _request: ApiRequest<{ auth: undefined; body: undefined; event: ReturnEvent }>,
+  _request: HTTPRequest<{ auth: undefined; body: undefined; event: ReturnEvent }>,
 ): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
 }
 
-function handlesAnyEvent(_request: ApiRequest<{ auth: undefined; body: undefined }>): Promise<HandlerResponse> {
+function handlesAnyEvent(_request: HTTPRequest<{ auth: undefined; body: undefined }>): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
 }
 
 suite('event type', () => {
-  test('ApiRequest defaults the event to unknown, which each matcher package narrows', () => {
-    expectTypeOf<ApiRequest['event']>().toEqualTypeOf<unknown>();
+  test('HTTPRequest defaults the event to unknown, which each matcher package narrows', () => {
+    expectTypeOf<HTTPRequest['event']>().toEqualTypeOf<unknown>();
   });
 
   test('a matcher hands its adapter event type to an inline handler', () => {
@@ -388,7 +388,7 @@ interface Order {
 
 const order: Order = { orderId: 'ord-1', lines: [{ sku: 'brk-9', quantity: 2 }] };
 
-type OrderRequest = ApiRequest<{ body: undefined }>;
+type OrderRequest = HTTPRequest<{ body: undefined }>;
 
 function handlesWithDefaultResponse(_request: OrderRequest): Promise<HandlerResponse> {
   return Promise.resolve(order);
@@ -463,7 +463,7 @@ suite('JSON route response types', () => {
     defineRoute({ filters: { method: 'DELETE', path: '/orders' } }).handle(async () => {});
   });
 
-  test('accepts a full ApiResponse on a JSON route', () => {
+  test('accepts a full HTTPResponse on a JSON route', () => {
     matcher.get({
       filters: { path: '/orders' },
       handler: async () => ({ statusCode: 202, body: order, headers: { 'x-queue': 'orders' } }),
@@ -887,7 +887,7 @@ suite('matcher errors', () => {
     });
   });
 
-  test('rejects an errors.html that returns a full ApiResponse', () => {
+  test('rejects an errors.html that returns a full HTTPResponse', () => {
     // @ts-expect-error - an error function returns only a body, and the matcher sets the status
     new HTTPMatcher({ adapter: teamAdapter, errors: { html: () => Ok(page) } });
   });
@@ -1035,7 +1035,7 @@ suite('named type arguments', () => {
     }>;
 
     expectTypeOf<Parameters<Route['handler']>[0]>().toEqualTypeOf<
-      ApiRequest<{ path: { id: string }; query: Query; auth: TeamAuth; body: Item; event: OrderEvent }>
+      HTTPRequest<{ path: { id: string }; query: Query; auth: TeamAuth; body: Item; event: OrderEvent }>
     >();
     expectTypeOf<Awaited<ReturnType<Route['handler']>>>().toEqualTypeOf<HandlerResponse<{ body: Item }>>();
     expectTypeOf<Route['filters']['method']>().toEqualTypeOf<'POST'>();

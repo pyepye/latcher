@@ -1,4 +1,4 @@
-import { type ApiRequest, type ApiResponse, type AuthOf, NotFound, Ok } from '@latcher/apigateway';
+import { type AuthOf, type HTTPRequest, type HTTPResponse, NotFound, Ok } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
 import type { stockAdjustmentAuth } from '../utils/auth.js';
@@ -7,8 +7,8 @@ import { STOCK } from '../utils/warehouse.js';
 
 // Behind the HTTP API's simple-response authorizer, which answers with a boolean and no context.
 export async function adjustStock(
-  request: ApiRequest<{ path: { sku: string }; auth: AuthOf<typeof stockAdjustmentAuth>; body: TStockAdjustment }>,
-): Promise<ApiResponse<{ body: { sku: string; quantity: number } }>> {
+  request: HTTPRequest<{ path: { sku: string }; auth: AuthOf<typeof stockAdjustmentAuth>; body: TStockAdjustment }>,
+): Promise<HTTPResponse<{ body: { sku: string; quantity: number } }>> {
   const record = STOCK[request.path.sku];
   if (!record) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 

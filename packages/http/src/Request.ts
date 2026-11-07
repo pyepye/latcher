@@ -5,11 +5,11 @@ import { safeJsonParse, validateSchemaResult } from '@latcher/base';
 import { decodeBody } from './binaryBody.js';
 import type { InternalRoute } from './PathRouter.js';
 import { Response } from './Response.js';
-import type { ApiRequestCore, BodyMethod, HttpMethod, NormalizedHTTPEventCore } from './types.js';
+import type { BodyMethod, HTTPMethod, HTTPRequestCore, NormalizedHTTPEventCore } from './types.js';
 
-const BODY_METHODS: ReadonlySet<HttpMethod> = new Set<BodyMethod>(['POST', 'PUT', 'PATCH']);
+const BODY_METHODS: ReadonlySet<HTTPMethod> = new Set<BodyMethod>(['POST', 'PUT', 'PATCH']);
 
-export type MatcherRequest<TAuth, TEvent = unknown> = ApiRequestCore<
+export type MatcherRequest<TAuth, TEvent = unknown> = HTTPRequestCore<
   Record<string, string>,
   Record<string, string | undefined>,
   TAuth,
@@ -65,8 +65,8 @@ export class Request<TAuth = unknown, TEvent = unknown> {
   }
 
   // Parses the body on first read, so a handler that never reads it skips the parse
-  private withLazyBody(apiRequest: MatcherRequest<TAuth, TEvent>): MatcherRequest<TAuth, TEvent> {
-    Object.defineProperty(apiRequest, 'body', {
+  private withLazyBody(httpRequest: MatcherRequest<TAuth, TEvent>): MatcherRequest<TAuth, TEvent> {
+    Object.defineProperty(httpRequest, 'body', {
       enumerable: true,
       configurable: true,
       get: (): unknown => this.body,
@@ -74,7 +74,7 @@ export class Request<TAuth = unknown, TEvent = unknown> {
         this.body = value;
       },
     });
-    return apiRequest;
+    return httpRequest;
   }
 
   private parseBody(): unknown {
@@ -113,8 +113,8 @@ export class Request<TAuth = unknown, TEvent = unknown> {
     return result.data;
   }
 
-  buildApiRequest(query: Record<string, string | undefined>, validatedBody: unknown): MatcherRequest<TAuth, TEvent> {
-    const apiRequest: MatcherRequest<TAuth, TEvent> = {
+  buildHTTPRequest(query: Record<string, string | undefined>, validatedBody: unknown): MatcherRequest<TAuth, TEvent> {
+    const httpRequest: MatcherRequest<TAuth, TEvent> = {
       method: this.method,
       path: this.pathParams,
       rawPath: this.path,
@@ -131,6 +131,6 @@ export class Request<TAuth = unknown, TEvent = unknown> {
     };
 
     const readsBodyOnDemand = !this.route.bodySchema && BODY_METHODS.has(this.route.method);
-    return readsBodyOnDemand ? this.withLazyBody(apiRequest) : apiRequest;
+    return readsBodyOnDemand ? this.withLazyBody(httpRequest) : httpRequest;
   }
 }

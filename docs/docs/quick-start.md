@@ -154,7 +154,7 @@ dynamoMatcher.route({
   },
   {
     path: 'api-handlers/putItem.ts',
-    code: `import type { ApiRequest } from '@latcher/apigateway'
+    code: `import type { HTTPRequest } from '@latcher/apigateway'
 
 import { type Item, type ItemKeys } from '../schemas/item.js'
 import { items } from '../services/items.js'
@@ -164,7 +164,7 @@ type StoredItem = Item & ItemKeys
 
 // query is unknown because the route sets no querySchema
 export async function putItem(
-  request: ApiRequest<{ path: ItemPath; query: unknown; body: Item }>,
+  request: HTTPRequest<{ path: ItemPath; query: unknown; body: Item }>,
 ): Promise<StoredItem> {
   const { path, body } = request
 
@@ -231,7 +231,7 @@ the route's filters and schemas instead when using `defineRoute`, which puts the
 handler's file rather than the matcher's. See [handlers](/docs/handlers#inferred-handlers) for the same two
 handlers written that way.
 
-`ApiRequest` takes the path params, then the query params, then the body, and this route sets no
+`HTTPRequest` takes the path params, then the query params, then the body, and this route sets no
 `querySchema` so its query is `unknown`. Returning the item on its own gives a 200 with the item as the
 body, and the [response helpers](/docs/handlers#http-responses) cover the other status codes.
 

@@ -4,14 +4,14 @@ import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { AuthPresetCore } from './auth.js';
 import type {
-  AnyHttpMethod,
-  ApiHandlerCore,
-  ApiRequestCore,
+  AnyHTTPMethod,
   BodyMethod,
   DefaultBody,
   HandlerResponseCore,
   HTTPFilterInputCore,
-  HttpMethod,
+  HTTPHandlerCore,
+  HTTPMethod,
+  HTTPRequestCore,
   NoBodyMethod,
   OneKind,
   PathParams,
@@ -26,16 +26,16 @@ import type {
 type SegmentKind = 'literal' | 'mixed' | 'param';
 
 export interface InternalRoute<TAuth = unknown> {
-  method: HttpMethod;
+  method: HTTPMethod;
   path: string;
   pattern: RegExp;
   pathParamNames: string[]; // path param names in order, mapped to the pattern's capture groups
   segmentKinds: SegmentKind[]; // one per segment, walked left to right to rank specificity
   registrationIndex: number; // position the route was registered in, which ranking does not disturb
   custom?: (input: HTTPFilterInputCore<unknown, TAuth>) => boolean | Promise<boolean>;
-  handler: (request: ApiRequestCore<unknown, unknown, TAuth, unknown>) => Promise<HandlerResponseCore<ResponseBody>>;
+  handler: (request: HTTPRequestCore<unknown, unknown, TAuth, unknown>) => Promise<HandlerResponseCore<ResponseBody>>;
   middleware: MiddlewareCore<
-    ApiRequestCore<Record<string, string>, Record<string, string | undefined>, TAuth>,
+    HTTPRequestCore<Record<string, string>, Record<string, string | undefined>, TAuth>,
     HandlerResponseCore<ResponseBody>
   >[];
   responseType?: ResponseTypeOptionCore;
@@ -82,9 +82,9 @@ interface NoBodyRouteConfig<
   TContentType extends string,
   TEvent,
 > extends BaseRouteConfig<TPathString, TQuery, TAuth, TResponse, TRawAuth, TKind, TContentType, TEvent> {
-  handler: ApiHandlerCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>;
+  handler: HTTPHandlerCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>;
   middleware?: MiddlewareCore<
-    ApiRequestCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, TEvent>,
+    HTTPRequestCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, TEvent>,
     HandlerResponseCore<NoInfer<TResponse>>
   >[];
   bodySchema?: StandardSchemaV1<unknown, TBody>;
@@ -103,9 +103,9 @@ interface BodyRouteConfig<
   TContentType extends string,
   TEvent,
 > extends BaseRouteConfig<TPathString, TQuery, TAuth, TResponse, TRawAuth, TKind, TContentType, TEvent> {
-  handler: ApiHandlerCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>;
+  handler: HTTPHandlerCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>;
   middleware?: MiddlewareCore<
-    ApiRequestCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, TEvent>,
+    HTTPRequestCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, TEvent>,
     HandlerResponseCore<NoInfer<TResponse>>
   >[];
   bodySchema?: StandardSchemaV1<unknown, TBody>;
@@ -121,7 +121,7 @@ export type RouteMethodFn<
   TEvent = unknown,
 > = <
   TPathString extends string,
-  TMethod extends AnyHttpMethod,
+  TMethod extends AnyHTTPMethod,
   TPath = PathParams<TPathString>,
   TQuery = Record<string, string | undefined>,
   TBody = DefaultBody<TMethod>,
@@ -271,7 +271,7 @@ export class PathRouter<
 
   // biome-ignore lint/nursery/useExplicitType: parameter type is inferred from RouteMethodFn<this>
   route: RouteMethodFn<this, TAuth, TDefaultAuth, TDefaultKind, TErrors, TEvent> = (definition) => {
-    const method = definition.filters.method.toUpperCase() as HttpMethod;
+    const method = definition.filters.method.toUpperCase() as HTTPMethod;
     // @ts-expect-error - Generic handler types narrow TPath beyond addRoute's default Record<string, string>
     return this.addRoute(method, definition);
   };
@@ -304,12 +304,18 @@ export class PathRouter<
   }
 
   private addRoute<TPathString extends string>(
-    method: HttpMethod,
+    method: HTTPMethod,
     config: {
       filters: PathRouterFilters<TPathString, TAuth>;
       auth?: AuthPresetCore<TAuth, TAuth>;
       responseType?: ResponseTypeOptionCore;
-      handler: ApiHandlerCore<Record<string, string>, Record<string, string | undefined>, TAuth, unknown, ResponseBody>;
+      handler: HTTPHandlerCore<
+        Record<string, string>,
+        Record<string, string | undefined>,
+        TAuth,
+        unknown,
+        ResponseBody
+      >;
       middleware?: InternalRoute<TAuth>['middleware'];
       querySchema?: StandardSchemaV1;
       bodySchema?: StandardSchemaV1;
@@ -371,7 +377,7 @@ export class PathRouter<
   }
 
   // Methods come back in registration order, so the CORS preflight header does not move when ranking does
-  getMethodsForPath(path: string): HttpMethod[] {
+  getMethodsForPath(path: string): HTTPMethod[] {
     const normalizedPath = normalizePath(path);
     const matched = this.routes
       .filter((route) => route.pattern.test(normalizedPath))

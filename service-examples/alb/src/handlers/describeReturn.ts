@@ -1,12 +1,12 @@
-import type { ApiRequest, ApiResponse } from '@latcher/alb';
+import type { HTTPRequest, HTTPResponse } from '@latcher/alb';
 import { HTTP_STATUS_CODES } from '@latcher/alb';
 import { logger } from '@latcher/base';
 
 // A registered OPTIONS route wins over the automatic CORS preflight for this path. The CORS
 // headers are still added on top of whatever it returns.
 export async function describeReturn(
-  request: ApiRequest<{ path: { returnId: string } }>,
-): Promise<ApiResponse<{ body: undefined }>> {
+  request: HTTPRequest<{ path: { returnId: string } }>,
+): Promise<HTTPResponse<{ body: undefined }>> {
   logger.info({ message: 'Return options described', returnId: request.path.returnId });
 
   return {

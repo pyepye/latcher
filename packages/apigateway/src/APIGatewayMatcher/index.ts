@@ -1,5 +1,4 @@
 export type {
-  ApiResponse,
   AuthCheckResult,
   AuthOf,
   AuthPreset,
@@ -13,14 +12,15 @@ export type {
   FinalizedHTTPResponse,
   HandlerResponse,
   HTTPAdapter,
+  HTTPMethod,
   HTTPResponse,
-  HttpMethod,
   JsonBody,
   NormalizedHTTPEvent,
   PathParams,
   ResponseBody,
   ResponseKind,
   ResponseTypeOption,
+  RouteDefinition as HTTPRouteDefinition,
 } from '@latcher/http';
 export {
   BadRequest,
@@ -77,15 +77,15 @@ export {
   noAuth,
 } from './presets.js';
 export type {
-  ApiHandler,
-  ApiHandlerTypes,
-  ApiRequest,
-  ApiRequestTypes,
   HTTPFilterInput,
   HTTPFilterInputTypes,
   HTTPFilters,
   HTTPFiltersTypes,
+  HTTPHandler,
+  HTTPHandlerTypes,
   HTTPMiddleware,
+  HTTPRequest,
+  HTTPRequestTypes,
   RouteDefinition,
   RouteDefinitionTypes,
 } from './types.js';

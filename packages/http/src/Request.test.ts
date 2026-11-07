@@ -292,8 +292,8 @@ suite('Request', () => {
     });
   });
 
-  suite('buildApiRequest', () => {
-    test('returns an ApiRequest with all properties', () => {
+  suite('buildHTTPRequest', () => {
+    test('returns an HTTPRequest with all properties', () => {
       const rawEvent = { original: 'event' };
       const normalizedEvent = createNormalizedEvent({
         path: '/items/42',
@@ -304,22 +304,22 @@ suite('Request', () => {
       const pathParams = { id: '42' };
       const request = new Request(normalizedEvent, rawEvent, mockContext, createRoute(), pathParams);
 
-      const apiRequest = request.buildApiRequest({ expand: 'true' }, undefined);
+      const httpRequest = request.buildHTTPRequest({ expand: 'true' }, undefined);
 
-      expect(apiRequest.path).toEqual({ id: '42' });
-      expect(apiRequest.query).toEqual({ expand: 'true' });
-      expect(apiRequest.headers).toEqual({ authorization: 'Bearer token' });
-      expect(apiRequest.event).toBe(rawEvent);
-      expect(apiRequest.context).toBe(mockContext);
+      expect(httpRequest.path).toEqual({ id: '42' });
+      expect(httpRequest.query).toEqual({ expand: 'true' });
+      expect(httpRequest.headers).toEqual({ authorization: 'Bearer token' });
+      expect(httpRequest.event).toBe(rawEvent);
+      expect(httpRequest.context).toBe(mockContext);
     });
 
     test('carries the raw request path so middleware can read the string the caller asked for', () => {
       const normalizedEvent = createNormalizedEvent({ path: '/items/42' });
       const request = new Request(normalizedEvent, {}, createMockContext(), createRoute(), { id: '42' });
 
-      const apiRequest = request.buildApiRequest({}, undefined);
+      const httpRequest = request.buildHTTPRequest({}, undefined);
 
-      expect(apiRequest.rawPath).toBe('/items/42');
+      expect(httpRequest.rawPath).toBe('/items/42');
     });
 
     test('carries the body as the service sent it alongside the parsed one', () => {
@@ -327,10 +327,10 @@ suite('Request', () => {
       const normalizedEvent = createNormalizedEvent({ body: encoded, isBase64Encoded: true });
       const request = new Request(normalizedEvent, {}, createMockContext(), createRoute(), {});
 
-      const apiRequest = request.buildApiRequest({}, 'note');
+      const httpRequest = request.buildHTTPRequest({}, 'note');
 
-      expect(apiRequest.rawBody).toBe(encoded);
-      expect(apiRequest.isBase64Encoded).toBe(true);
+      expect(httpRequest.rawBody).toBe(encoded);
+      expect(httpRequest.isBase64Encoded).toBe(true);
     });
 
     test('carries the multi-value query and header maps unchanged', () => {
@@ -340,10 +340,10 @@ suite('Request', () => {
       });
       const request = new Request(normalizedEvent, {}, createMockContext(), createRoute(), {});
 
-      const apiRequest = request.buildApiRequest({ tag: 'b' }, undefined);
+      const httpRequest = request.buildHTTPRequest({ tag: 'b' }, undefined);
 
-      expect(apiRequest.multiValueQuery).toEqual({ tag: ['a', 'b'] });
-      expect(apiRequest.multiValueHeaders).toEqual({ 'set-cookie': ['a=1', 'b=2'] });
+      expect(httpRequest.multiValueQuery).toEqual({ tag: ['a', 'b'] });
+      expect(httpRequest.multiValueHeaders).toEqual({ 'set-cookie': ['a=1', 'b=2'] });
     });
 
     test('carries the query and body it is handed rather than the raw request values', () => {
@@ -353,10 +353,10 @@ suite('Request', () => {
       });
       const request = new Request(normalizedEvent, {}, createMockContext(), createRoute(), {});
 
-      const apiRequest = request.buildApiRequest({ page: 2 } as never, { total: 42 });
+      const httpRequest = request.buildHTTPRequest({ page: 2 } as never, { total: 42 });
 
-      expect(apiRequest.query).toEqual({ page: 2 });
-      expect(apiRequest.body).toEqual({ total: 42 });
+      expect(httpRequest.query).toEqual({ page: 2 });
+      expect(httpRequest.body).toEqual({ total: 42 });
     });
   });
 });

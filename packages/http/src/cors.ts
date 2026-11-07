@@ -1,10 +1,10 @@
-import type { HttpMethod } from './types.js';
+import type { HTTPMethod } from './types.js';
 
 export type CorsOriginFunction = (origin: string, path: string) => string | undefined | Promise<string | undefined>;
 
 export interface CorsConfig {
   origin: string | string[] | CorsOriginFunction;
-  methods?: HttpMethod[];
+  methods?: HTTPMethod[];
   allowedHeaders?: string[];
   exposedHeaders?: string[];
   credentials?: boolean;
@@ -17,7 +17,7 @@ interface BuildCorsHeadersOptions {
   path: string;
   isPreflight: boolean;
   requestHeaders: Record<string, string | undefined>;
-  methods: HttpMethod[];
+  methods: HTTPMethod[];
 }
 
 export async function resolveOrigin(
@@ -66,7 +66,7 @@ export async function buildCorsHeaders(options: BuildCorsHeadersOptions): Promis
   }
 
   if (isPreflight) {
-    const allowMethods = config.methods ?? [...new Set<HttpMethod>([...methods, 'OPTIONS'])];
+    const allowMethods = config.methods ?? [...new Set<HTTPMethod>([...methods, 'OPTIONS'])];
     headers['Access-Control-Allow-Methods'] = allowMethods.join(', ');
 
     const allowHeaders = config.allowedHeaders ?? requestHeaders['access-control-request-headers'];

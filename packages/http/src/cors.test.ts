@@ -1,5 +1,5 @@
 import { buildCorsHeaders, type CorsConfig, resolveOrigin } from './cors.js';
-import type { HttpMethod } from './types.js';
+import type { HTTPMethod } from './types.js';
 
 suite('resolveOrigin', () => {
   test('returns wildcard string origin directly', async () => {
@@ -76,7 +76,7 @@ suite('buildCorsHeaders', () => {
     requestOrigin: 'https://example.com',
     path: '/',
     requestHeaders: {} as Record<string, string | undefined>,
-    methods: ['GET', 'POST'] as HttpMethod[],
+    methods: ['GET', 'POST'] as HTTPMethod[],
   };
 
   test('returns undefined when origin is not allowed', async () => {

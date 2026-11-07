@@ -27,24 +27,24 @@ import {
   resolveResponseType,
 } from './responseType.js';
 import type {
-  AnyHttpMethod,
-  ApiHandlerCore,
-  ApiRequestCore,
+  AnyHTTPMethod,
   DefaultBody,
   ErrorFunctions,
   FinalizedHTTPResponse,
   HandlerResponseCore,
   HTTPAdapterCore,
   HTTPFilterInputCore,
+  HTTPHandlerCore,
+  HTTPMethod,
+  HTTPRequestCore,
   HtmlMatcherErrors,
-  HttpMethod,
   NormalizedHTTPEventCore,
   OneKind,
   PathParams,
   ResponseBody,
   ResponseKind,
   ResponseTypeOptionCore,
-  RouteDefinitionCore,
+  RouteDefinition,
   ValidPath,
 } from './types.js';
 
@@ -60,7 +60,7 @@ interface RouteInput<
   TAuth,
   TBodySchema extends StandardSchemaV1 | undefined,
   TResponseSchema extends StandardSchemaV1<unknown, ResponseBody<TKind>> | undefined,
-  TMethod extends AnyHttpMethod,
+  TMethod extends AnyHTTPMethod,
   TRawAuth,
   TKind extends ResponseKind,
   TContentType extends string,
@@ -80,7 +80,7 @@ interface RouteInput<
   auth?: AuthPresetCore<TRawAuth, TAuth>;
   responseType?: ResponseTypeOptionCore<TKind, TContentType>;
   middleware?: MiddlewareCore<
-    ApiRequestCore<TPath, TQuery, NoInfer<TAuth>, TBody, TEvent>,
+    HTTPRequestCore<TPath, TQuery, NoInfer<TAuth>, TBody, TEvent>,
     HandlerResponseCore<TResponse>
   >[];
   querySchema?: TQuerySchema;
@@ -96,27 +96,25 @@ interface RouteBuilder<
   TAuth,
   TBody,
   TResponse,
-  TMethod extends AnyHttpMethod,
+  TMethod extends AnyHTTPMethod,
   TRawAuth,
   TKind extends ResponseKind,
   TContentType extends string,
   TEvent,
 > {
-  handle(
-    handler: ApiHandlerCore<TPath, TQuery, TAuth, TBody, TResponse, TEvent>,
-  ): RouteDefinitionCore<
-    TPathString,
-    TPath,
-    TQuery,
-    TAuth,
-    TBody,
-    TResponse,
-    TMethod,
-    TRawAuth,
-    TKind,
-    TContentType,
-    TEvent
-  >;
+  handle(handler: HTTPHandlerCore<TPath, TQuery, TAuth, TBody, TResponse, TEvent>): RouteDefinition<{
+    pathPattern: TPathString;
+    path: TPath;
+    query: TQuery;
+    auth: TAuth;
+    body: TBody;
+    response: TResponse;
+    method: TMethod;
+    rawAuth: TRawAuth;
+    responseType: TKind;
+    contentType: TContentType;
+    event: TEvent;
+  }>;
 }
 
 export type DefineRouteFnCore<
@@ -126,7 +124,7 @@ export type DefineRouteFnCore<
   TEvent = unknown,
 > = <
   TPathString extends string,
-  TMethod extends AnyHttpMethod,
+  TMethod extends AnyHTTPMethod,
   TKind extends ResponseKind = TDefaultKind,
   TContentType extends string = string,
   TQuerySchema extends StandardSchemaV1 | undefined = undefined,
@@ -160,7 +158,7 @@ function defineRouteWithDefault<TRawAuth, TDefaultAuth extends TRawAuth, TDefaul
 ): DefineRouteFnCore<TRawAuth, TDefaultAuth, TDefaultKind, TEvent> {
   return function defineRouteWithAuth<
     TPathString extends string,
-    TMethod extends AnyHttpMethod,
+    TMethod extends AnyHTTPMethod,
     TKind extends ResponseKind = TDefaultKind,
     TContentType extends string = string,
     TQuerySchema extends StandardSchemaV1 | undefined = undefined,
@@ -188,11 +186,8 @@ function defineRouteWithDefault<TRawAuth, TDefaultAuth extends TRawAuth, TDefaul
     > &
       OneKind<NoInfer<TKind>>,
   ): RouteBuilder<TPathString, TPath, TQuery, TAuth, TBody, TResponse, TMethod, TRawAuth, TKind, TContentType, TEvent> {
-    return {
-      // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
-      handle(
-        handler,
-      ): RouteDefinitionCore<
+    type BuiltRoute = ReturnType<
+      RouteBuilder<
         TPathString,
         TPath,
         TQuery,
@@ -204,21 +199,13 @@ function defineRouteWithDefault<TRawAuth, TDefaultAuth extends TRawAuth, TDefaul
         TKind,
         TContentType,
         TEvent
-      > {
+      >['handle']
+    >;
+    return {
+      // biome-ignore lint/nursery/useExplicitType: handler type is inferred from RouteBuilder return type
+      handle(handler): BuiltRoute {
         // The route keeps the kind its handler was typed for, whatever the default of the matcher it joins
-        return { ...config, responseType: config.responseType ?? defaultResponseType, handler } as RouteDefinitionCore<
-          TPathString,
-          TPath,
-          TQuery,
-          TAuth,
-          TBody,
-          TResponse,
-          TMethod,
-          TRawAuth,
-          TKind,
-          TContentType,
-          TEvent
-        >;
+        return { ...config, responseType: config.responseType ?? defaultResponseType, handler } as BuiltRoute;
       },
     };
   };
@@ -373,7 +360,7 @@ export class HTTPMatcher<
   private async getCorsHeaders(
     normalizedEvent: { headers: Record<string, string | undefined>; path: string },
     isPreflight: boolean,
-    methods: HttpMethod[] = [],
+    methods: HTTPMethod[] = [],
   ): Promise<Record<string, string> | undefined> {
     if (!this.corsConfig) {
       return undefined;
@@ -582,7 +569,7 @@ export class HTTPMatcher<
       const request = new Request({ ...normalizedEvent, auth }, event, context, route, params);
       const query = await request.validateQuery();
       const body = await request.validateBody();
-      const requestData = request.buildApiRequest(query, body);
+      const requestData = request.buildHTTPRequest(query, body);
 
       const allMiddleware = [...this.middleware, ...route.middleware];
       const handlerResponse = await handleEventWithMiddleware(allMiddleware, requestData, route.handler);

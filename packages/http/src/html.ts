@@ -1,6 +1,7 @@
-import type { Html as HtmlBody } from './types.js';
+export declare const htmlBrand: unique symbol;
 
-export type Html = HtmlBody;
+// A plain string never reaches an HTML route by accident, because only Html() makes one of these
+export type Html = string & { readonly [htmlBrand]: true };
 
 /**
  * Marks a string as HTML for an HTML route. The matcher sends it as it is, so the template engine that made

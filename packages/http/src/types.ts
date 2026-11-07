@@ -7,16 +7,17 @@ import type { MiddlewareCore } from '@latcher/base/internal';
 
 import type { AuthPresetCore } from './auth.js';
 import type { HTTPException } from './HTTPException.js';
+import type { Html, htmlBrand } from './html.js';
 
 // HTTP method types - more restrictive than aws-lambda's string for better type safety
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS' | 'HEAD';
-export type LowercaseHttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'options' | 'head';
-export type AnyHttpMethod = HttpMethod | LowercaseHttpMethod;
+export type HTTPMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS' | 'HEAD';
+export type LowercaseHTTPMethod = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'options' | 'head';
+export type AnyHTTPMethod = HTTPMethod | LowercaseHTTPMethod;
 export type BodyMethod = 'POST' | 'PUT' | 'PATCH';
 export type NoBodyMethod = 'GET' | 'HEAD' | 'DELETE' | 'OPTIONS';
 
 // The body a route without a bodySchema receives
-export type DefaultBody<TMethod extends AnyHttpMethod> = TMethod extends BodyMethod | Lowercase<BodyMethod>
+export type DefaultBody<TMethod extends AnyHTTPMethod> = TMethod extends BodyMethod | Lowercase<BodyMethod>
   ? unknown
   : undefined;
 
@@ -64,15 +65,12 @@ export type ValidPath<T extends string> =
 
 export type PathParams<T extends string> = { [K in ParamNames<T>]: string };
 
-declare const htmlBrand: unique symbol;
-
-// A plain string never reaches an HTML route by accident, because only Html() makes one of these
-export type Html = string & { readonly [htmlBrand]: true };
+export type { Html };
 
 export type Bytes = Uint8Array | ArrayBuffer;
 
 // An interface has no index signature, so only the first shape takes it. An object literal fails the first
-// shape's excess property check, so the second takes it. An object with a statusCode must be an ApiResponse.
+// shape's excess property check, so the second takes it. An object with a statusCode must be an HTTPResponse.
 // Html carries its brand, and bytes, a Map and a Set carry a Symbol.toStringTag, so neither shape takes them
 export type JsonBody =
   | ({ statusCode?: never; readonly [htmlBrand]?: never; readonly [Symbol.toStringTag]?: never } & object)
@@ -137,7 +135,7 @@ export type BodyForHeaders<THeaders> = [ContentTypeHeader<THeaders>] extends [ne
       ? JsonBody
       : string | Bytes;
 
-export type HandlerResponseCore<TResponse = JsonBody> = ApiResponseCore<TResponse> | TResponse | HTTPException;
+export type HandlerResponseCore<TResponse = JsonBody> = HTTPResponseCore<TResponse> | TResponse | HTTPException;
 
 // Any value JSON can carry, because the default JSON error body sends it
 export type ErrorContext =
@@ -200,7 +198,7 @@ export interface HTTPAdapterCore<TEvent, TResult, TAuth = unknown> {
   buildResult(response: FinalizedHTTPResponse, event: TEvent): TResult;
 }
 
-export interface ApiRequestCore<
+export interface HTTPRequestCore<
   TPath = Record<string, string>,
   TQuery = Record<string, string | undefined>,
   TAuth = unknown,
@@ -222,13 +220,11 @@ export interface ApiRequestCore<
   context: Context;
 }
 
-export interface ApiResponseCore<T = unknown> {
+export interface HTTPResponseCore<T = unknown> {
   statusCode: number;
   body: T;
   headers?: Record<string, string>;
 }
-
-export type HTTPResponseCore<T = unknown> = ApiResponseCore<T>;
 
 export interface HTTPFilterInputCore<TEvent = unknown, TAuth = unknown> {
   method: string;
@@ -244,7 +240,7 @@ export interface HTTPFilterInputCore<TEvent = unknown, TAuth = unknown> {
 
 export interface HTTPFiltersCore<
   TPathString extends string = string,
-  TMethod extends AnyHttpMethod = AnyHttpMethod,
+  TMethod extends AnyHTTPMethod = AnyHTTPMethod,
   TAuth = unknown,
   TEvent = unknown,
 > {
@@ -273,13 +269,13 @@ export type HTTPMiddlewareCore<
   TResponse = AnyResponseKind,
   TEvent = unknown,
 > = [TResponse] extends [AnyResponseKind]
-  ? AnyKindMiddleware<ApiRequestCore<TPath, TQuery, TAuth, TBody, TEvent>>
-  : MiddlewareCore<ApiRequestCore<TPath, TQuery, TAuth, TBody, TEvent>, HandlerResponseCore<TResponse>>;
+  ? AnyKindMiddleware<HTTPRequestCore<TPath, TQuery, TAuth, TBody, TEvent>>
+  : MiddlewareCore<HTTPRequestCore<TPath, TQuery, TAuth, TBody, TEvent>, HandlerResponseCore<TResponse>>;
 
 // A handler with no return statement returns Promise<void>, which is allowed only where the response can be undefined
 type NoReturn<TResponse> = undefined extends TResponse ? Promise<void> : never;
 
-export type ApiHandlerCore<
+export type HTTPHandlerCore<
   TPath = Record<string, string>,
   TQuery = Record<string, string | undefined>,
   TAuth = unknown,
@@ -287,7 +283,7 @@ export type ApiHandlerCore<
   TResponse = JsonBody,
   TEvent = unknown,
 > = (
-  request: ApiRequestCore<TPath, TQuery, TAuth, TBody, TEvent>,
+  request: HTTPRequestCore<TPath, TQuery, TAuth, TBody, TEvent>,
 ) => Promise<HandlerResponseCore<TResponse>> | NoReturn<TResponse>;
 
 // A route passed straight to route() with no responseType takes the matcher's kind
@@ -298,7 +294,7 @@ export interface RouteConfig<
   TAuth = unknown,
   TBody = unknown,
   TResponse = JsonBody,
-  TMethod extends AnyHttpMethod = AnyHttpMethod,
+  TMethod extends AnyHTTPMethod = AnyHTTPMethod,
   TRawAuth = TAuth,
   TKind extends ResponseKind = 'json',
   TContentType extends string = string,
@@ -307,7 +303,7 @@ export interface RouteConfig<
   filters: HTTPFiltersCore<TPathString, TMethod, TRawAuth, TEvent>;
   auth?: AuthPresetCore<TRawAuth, TAuth>;
   responseType?: ResponseTypeOptionCore<TKind, TContentType>;
-  handler: ApiHandlerCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>;
+  handler: HTTPHandlerCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>;
   middleware?: HTTPMiddlewareCore<TPath, TQuery, NoInfer<TAuth>, NoInfer<TBody>, NoInfer<TResponse>, TEvent>[];
   querySchema?: StandardSchemaV1<unknown, TQuery>;
   bodySchema?: StandardSchemaV1<unknown, TBody>;
@@ -322,7 +318,7 @@ export interface RouteDefinitionCore<
   TAuth = unknown,
   TBody = unknown,
   TResponse = JsonBody,
-  TMethod extends AnyHttpMethod = AnyHttpMethod,
+  TMethod extends AnyHTTPMethod = AnyHTTPMethod,
   TRawAuth = TAuth,
   TKind extends ResponseKind = 'json',
   TContentType extends string = string,
@@ -343,7 +339,7 @@ export interface RouteDefinitionCore<
   responseType: ResponseTypeOptionCore<TKind, TContentType>;
 }
 
-export interface ApiRequestTypes {
+export interface HTTPRequestTypes {
   path?: unknown;
   query?: unknown;
   auth?: unknown;
@@ -351,7 +347,7 @@ export interface ApiRequestTypes {
   event?: unknown;
 }
 
-interface ApiRequestDefaults {
+interface HTTPRequestDefaults {
   path: Record<string, string>;
   query: Record<string, string | undefined>;
   auth: unknown;
@@ -359,11 +355,11 @@ interface ApiRequestDefaults {
   event: unknown;
 }
 
-export interface ApiHandlerTypes extends ApiRequestTypes {
+export interface HTTPHandlerTypes extends HTTPRequestTypes {
   response?: unknown;
 }
 
-interface ApiHandlerDefaults extends ApiRequestDefaults {
+interface HTTPHandlerDefaults extends HTTPRequestDefaults {
   response: JsonBody;
 }
 
@@ -378,14 +374,14 @@ interface HTTPMiddlewareDefaults {
 
 export interface HTTPFiltersTypes {
   pathPattern?: string;
-  method?: AnyHttpMethod;
+  method?: AnyHTTPMethod;
   auth?: unknown;
   event?: unknown;
 }
 
 interface HTTPFiltersDefaults {
   pathPattern: string;
-  method: AnyHttpMethod;
+  method: AnyHTTPMethod;
   auth: unknown;
   event: unknown;
 }
@@ -407,7 +403,7 @@ export interface RouteDefinitionTypes {
   auth?: unknown;
   body?: unknown;
   response?: unknown;
-  method?: AnyHttpMethod;
+  method?: AnyHTTPMethod;
   rawAuth?: unknown;
   responseType?: ResponseKind;
   contentType?: string;
@@ -419,18 +415,17 @@ interface RouteDefinitionDefaults {
   query: Record<string, string | undefined>;
   auth: unknown;
   body: unknown;
-  response: JsonBody;
-  method: AnyHttpMethod;
+  method: AnyHTTPMethod;
   responseType: 'json';
   contentType: string;
   event: unknown;
 }
 
-export interface ApiResponseTypes {
+export interface HTTPResponseTypes {
   body?: unknown;
 }
 
-interface ApiResponseDefaults {
+interface HTTPResponseDefaults {
   body: unknown;
 }
 
@@ -462,24 +457,24 @@ export interface HTTPAdapterTypes {
   auth?: unknown;
 }
 
-export type ApiRequest<T extends TypeArgs<T, ApiRequestTypes> = object> = ApiRequestCore<
-  TypeArg<T, 'path', ApiRequestDefaults>,
-  TypeArg<T, 'query', ApiRequestDefaults>,
-  TypeArg<T, 'auth', ApiRequestDefaults>,
-  TypeArg<T, 'body', ApiRequestDefaults>,
-  TypeArg<T, 'event', ApiRequestDefaults>
+export type HTTPRequest<T extends TypeArgs<T, HTTPRequestTypes> = object> = HTTPRequestCore<
+  TypeArg<T, 'path', HTTPRequestDefaults>,
+  TypeArg<T, 'query', HTTPRequestDefaults>,
+  TypeArg<T, 'auth', HTTPRequestDefaults>,
+  TypeArg<T, 'body', HTTPRequestDefaults>,
+  TypeArg<T, 'event', HTTPRequestDefaults>
 >;
 
-export type ApiHandler<T extends TypeArgs<T, ApiHandlerTypes> = object> = ApiHandlerCore<
-  TypeArg<T, 'path', ApiHandlerDefaults>,
-  TypeArg<T, 'query', ApiHandlerDefaults>,
-  TypeArg<T, 'auth', ApiHandlerDefaults>,
-  TypeArg<T, 'body', ApiHandlerDefaults>,
-  TypeArg<T, 'response', ApiHandlerDefaults>,
-  TypeArg<T, 'event', ApiHandlerDefaults>
+export type HTTPHandler<T extends TypeArgs<T, HTTPHandlerTypes> = object> = HTTPHandlerCore<
+  TypeArg<T, 'path', HTTPHandlerDefaults>,
+  TypeArg<T, 'query', HTTPHandlerDefaults>,
+  TypeArg<T, 'auth', HTTPHandlerDefaults>,
+  TypeArg<T, 'body', HTTPHandlerDefaults>,
+  TypeArg<T, 'response', HTTPHandlerDefaults>,
+  TypeArg<T, 'event', HTTPHandlerDefaults>
 >;
 
-export type HTTPMiddleware<T extends TypeArgs<T, ApiHandlerTypes> = object> = HTTPMiddlewareCore<
+export type HTTPMiddleware<T extends TypeArgs<T, HTTPHandlerTypes> = object> = HTTPMiddlewareCore<
   TypeArg<T, 'path', HTTPMiddlewareDefaults>,
   TypeArg<T, 'query', HTTPMiddlewareDefaults>,
   TypeArg<T, 'auth', HTTPMiddlewareDefaults>,
@@ -490,7 +485,7 @@ export type HTTPMiddleware<T extends TypeArgs<T, ApiHandlerTypes> = object> = HT
 
 export type HTTPFilters<T extends TypeArgs<T, HTTPFiltersTypes> = object> = HTTPFiltersCore<
   Extract<TypeArg<T, 'pathPattern', HTTPFiltersDefaults>, string>,
-  Extract<TypeArg<T, 'method', HTTPFiltersDefaults>, AnyHttpMethod>,
+  Extract<TypeArg<T, 'method', HTTPFiltersDefaults>, AnyHTTPMethod>,
   TypeArg<T, 'auth', HTTPFiltersDefaults>,
   TypeArg<T, 'event', HTTPFiltersDefaults>
 >;
@@ -506,23 +501,23 @@ export type RouteDefinition<T extends TypeArgs<T, RouteDefinitionTypes> = object
   TypeArg<T, 'query', RouteDefinitionDefaults>,
   TypeArg<T, 'auth', RouteDefinitionDefaults>,
   TypeArg<T, 'body', RouteDefinitionDefaults>,
-  TypeArg<T, 'response', RouteDefinitionDefaults>,
-  Extract<TypeArg<T, 'method', RouteDefinitionDefaults>, AnyHttpMethod>,
+  TypeArg<
+    T,
+    'response',
+    { response: ResponseBody<Extract<TypeArg<T, 'responseType', RouteDefinitionDefaults>, ResponseKind>> }
+  >,
+  Extract<TypeArg<T, 'method', RouteDefinitionDefaults>, AnyHTTPMethod>,
   TypeArg<T, 'rawAuth', { rawAuth: TypeArg<T, 'auth', RouteDefinitionDefaults> }>,
   Extract<TypeArg<T, 'responseType', RouteDefinitionDefaults>, ResponseKind>,
   Extract<TypeArg<T, 'contentType', RouteDefinitionDefaults>, string>,
   TypeArg<T, 'event', RouteDefinitionDefaults>
 >;
 
-export type ApiResponse<T extends TypeArgs<T, ApiResponseTypes> = object> = ApiResponseCore<
-  TypeArg<T, 'body', ApiResponseDefaults>
+export type HTTPResponse<T extends TypeArgs<T, HTTPResponseTypes> = object> = HTTPResponseCore<
+  TypeArg<T, 'body', HTTPResponseDefaults>
 >;
 
-export type HTTPResponse<T extends TypeArgs<T, ApiResponseTypes> = object> = HTTPResponseCore<
-  TypeArg<T, 'body', ApiResponseDefaults>
->;
-
-export type HandlerResponse<T extends TypeArgs<T, ApiResponseTypes> = object> = HandlerResponseCore<
+export type HandlerResponse<T extends TypeArgs<T, HTTPResponseTypes> = object> = HandlerResponseCore<
   TypeArg<T, 'body', HandlerResponseDefaults>
 >;
 

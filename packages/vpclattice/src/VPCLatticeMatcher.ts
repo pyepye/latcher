@@ -1,17 +1,19 @@
 import type { TypeArg, TypeArgs } from '@latcher/base';
 import type {
-  AuthPresetCore,
   CorsConfig,
   DefineRouteFn,
   ErrorFunctions,
-  HTTPMatcherOptionsCore,
-  HTTPMiddlewareCore,
   HtmlMatcherErrors,
   ResponseBody,
   ResponseKind,
-  ResponseTypeOptionCore,
 } from '@latcher/http';
 import { createDefineRoute, HTTPMatcher } from '@latcher/http';
+import type {
+  AuthPresetCore,
+  HTTPMatcherOptionsCore,
+  HTTPMiddlewareCore,
+  ResponseTypeOptionCore,
+} from '@latcher/http/internal';
 
 import type { VPCLatticeAuth } from './auth.js';
 import { type VPCLatticeEvent, vpcLatticeAdapter } from './vpcLatticeAdapter.js';

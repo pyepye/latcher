@@ -1,4 +1,4 @@
-import { type ApiRequest, type ApiResponse, type AuthOf, Created } from '@latcher/apigateway';
+import { type AuthOf, Created, type HTTPRequest, type HTTPResponse } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
 import type { staffAuth } from '../utils/auth.js';
@@ -8,8 +8,8 @@ import type { WarehouseOrder } from '../utils/warehouse.js';
 // Behind the TOKEN authorizer, so `auth.principalId` is the staff id the token resolved to and
 // `auth.context` is what `staffAuth` read from the context the authorizer attached.
 export async function createOrder(
-  request: ApiRequest<{ path: Record<string, never>; auth: AuthOf<typeof staffAuth>; body: TNewOrder }>,
-): Promise<ApiResponse<{ body: WarehouseOrder }>> {
+  request: HTTPRequest<{ path: Record<string, never>; auth: AuthOf<typeof staffAuth>; body: TNewOrder }>,
+): Promise<HTTPResponse<{ body: WarehouseOrder }>> {
   const order: WarehouseOrder = {
     orderId: `ord-${request.body.reference.split('-').pop()}`,
     reference: request.body.reference,

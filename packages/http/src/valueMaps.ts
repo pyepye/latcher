@@ -1,4 +1,4 @@
-export interface HttpValueMaps {
+export interface HTTPValueMaps {
   flat: Record<string, string | undefined>;
   multiValue: Record<string, string[] | undefined>;
 }
@@ -12,7 +12,7 @@ export interface BuildValueMapsInput {
 // Build the flat and multi-value maps the HTTP layer exposes from an adapter's
 // single-value and/or multi-value sources. A key present in the multi-value
 // source wins over the single-value one, since AWS sends only one form per event.
-export function buildValueMaps({ single, multi, lowercaseKeys = false }: BuildValueMapsInput): HttpValueMaps {
+export function buildValueMaps({ single, multi, lowercaseKeys = false }: BuildValueMapsInput): HTTPValueMaps {
   const flat: Record<string, string | undefined> = {};
   const multiValue: Record<string, string[] | undefined> = {};
   const normaliseKey = (key: string): string => (lowercaseKeys ? key.toLowerCase() : key);

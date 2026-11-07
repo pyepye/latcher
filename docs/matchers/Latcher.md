@@ -329,14 +329,14 @@ export const withTiming: LambdaMiddleware = async (event, context, next) => {
   },
   {
     path: 'handlers/orders.ts',
-    code: `import type { ApiRequest, HandlerResponse } from '@latcher/apigateway'
+    code: `import type { HTTPRequest, HandlerResponse } from '@latcher/apigateway'
 import { logger } from '@latcher/base'
 import type { SQSRequest, SQSResponse } from '@latcher/sqs'
 
 import { type Order, orders } from '../services/orders.js'
 
 export async function getOrder(
-  request: ApiRequest<{ path: { orderId: string } }>,
+  request: HTTPRequest<{ path: { orderId: string } }>,
 ): Promise<HandlerResponse<{ body: Order }>> {
   return orders.get(request.path.orderId)
 }

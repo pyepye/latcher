@@ -3,7 +3,7 @@ import {
   buildValueMaps,
   type FinalizedHTTPResponse,
   type HTTPAdapter,
-  type HttpMethod,
+  type HTTPMethod,
   type NormalizedHTTPEvent,
 } from '@latcher/http';
 
@@ -11,7 +11,7 @@ import type { VPCLatticeAuth } from './auth.js';
 import { fieldsFromLatticeHeader, IDENTITY_HEADER, NETWORK_HEADER, pathWithoutQuery } from './latticeEvent.js';
 
 export interface VPCLatticeEventBase {
-  method: HttpMethod;
+  method: HTTPMethod;
   body?: string;
 }
 

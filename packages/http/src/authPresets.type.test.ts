@@ -1,7 +1,7 @@
 import { type AuthOf, type AuthPreset, noAuth } from './auth.js';
 import { createDefineRoute, HTTPMatcher } from './HTTPMatcher.js';
 import { NoContent } from './Response.js';
-import type { ApiRequest, HandlerResponse, HTTPAdapter, NormalizedHTTPEvent } from './types.js';
+import type { HandlerResponse, HTTPAdapter, HTTPRequest, NormalizedHTTPEvent } from './types.js';
 
 type TeamAuth = { type: 'team'; team: string };
 type OrgAuth = { type: 'org'; org: string };
@@ -39,19 +39,19 @@ const otherRawPreset: AuthPreset<{ input: { type: 'other' }; output: { type: 'ot
   check: async (auth: { type: 'other' }) => ({ success: true, auth }),
 };
 
-function handlesTeam(_request: ApiRequest<{ query: Query; auth: TeamAuth }>): Promise<HandlerResponse> {
+function handlesTeam(_request: HTTPRequest<{ query: Query; auth: TeamAuth }>): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
 }
 
-function handlesOrg(_request: ApiRequest<{ query: Query; auth: OrgAuth }>): Promise<HandlerResponse> {
+function handlesOrg(_request: HTTPRequest<{ query: Query; auth: OrgAuth }>): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
 }
 
-function handlesNoAuth(_request: ApiRequest<{ query: Query; auth: undefined }>): Promise<HandlerResponse> {
+function handlesNoAuth(_request: HTTPRequest<{ query: Query; auth: undefined }>): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
 }
 
-function handlesRawAuth(_request: ApiRequest<{ query: Query; auth: RawAuth }>): Promise<HandlerResponse> {
+function handlesRawAuth(_request: HTTPRequest<{ query: Query; auth: RawAuth }>): Promise<HandlerResponse> {
   return Promise.resolve(NoContent());
 }
 

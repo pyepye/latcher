@@ -47,7 +47,7 @@ async function updateOrder({
   body,
   headers,
   auth,
-}: ApiRequest<{ path: OrderPath; query: OrderQuery; auth: JwtAuth; body: OrderUpdate }>) {
+}: HTTPRequest<{ path: OrderPath; query: OrderQuery; auth: JwtAuth; body: OrderUpdate }>) {
   await orders.update(path.orderId, body, {
     notify: query.notify === 'true',
     idempotencyKey: headers['idempotency-key'], // headers are lowercased for you
@@ -104,7 +104,7 @@ async function adjustStock({ body }: SQSRequest<{ body: StockChange }>): Promise
 async function getCustomerOrders({
   path,
   query,
-}: ApiRequest<{
+}: HTTPRequest<{
   path: { customerId: string }
   query: { status?: string }
 }>): Promise<HandlerResponse<{ body: OrderSummary[] }>> {
@@ -159,7 +159,7 @@ import { Conflict, NotFound } from '@latcher/apigateway'
 
 export async function cancelOrderHandler({
   path,
-}: ApiRequest<{ path: { orderId: string } }>): Promise<OrderCancelled> {
+}: HTTPRequest<{ path: { orderId: string } }>): Promise<OrderCancelled> {
   const order = await orders.get(path.orderId)
   if (!order) {
     throw NotFound(`Order ${path.orderId} not found`)
@@ -186,7 +186,7 @@ The matcher logs the real error, so its message never reaches the caller.
 
 ```ts
 // A plain Error is not a response, so the matcher logs it and answers with a 500
-export async function getOrderHandler({ path }: ApiRequest<{ path: { orderId: string } }>) {
+export async function getOrderHandler({ path }: HTTPRequest<{ path: { orderId: string } }>) {
   const order = await orders.get(path.orderId) // Throws Error('connect ETIMEDOUT 10.0.1.5:8000')
 
   return { orderId: order?.orderId, status: order?.status } // Does not get reached

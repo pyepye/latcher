@@ -3,7 +3,7 @@ import { logger } from '@latcher/base';
 import { HTTP_STATUS_CODES } from './constants.js';
 import { HTTPException } from './HTTPException.js';
 import { isJsonContentType, JSON_RESPONSE_TYPE, type ResolvedResponseType } from './responseType.js';
-import type { ApiResponse, BodyForHeaders, Bytes, ErrorContext, FinalizedHTTPResponse, HTTPResponse } from './types.js';
+import type { BodyForHeaders, Bytes, ErrorContext, FinalizedHTTPResponse, HTTPResponse } from './types.js';
 
 const BYTES_CONTENT_TYPE = 'application/octet-stream';
 
@@ -15,7 +15,7 @@ function toBuffer(value: Bytes): Buffer {
   return value instanceof ArrayBuffer ? Buffer.from(new Uint8Array(value)) : Buffer.from(value);
 }
 
-function contentTypeHeader(headers: ApiResponse['headers']): string | undefined {
+function contentTypeHeader(headers: HTTPResponse['headers']): string | undefined {
   if (headers === undefined) return undefined;
   const name = Object.keys(headers).find((key) => key.toLowerCase() === 'content-type');
   return name === undefined ? undefined : headers[name];
@@ -58,30 +58,30 @@ function encodeBody(
 
 export class Response {
   // Static factory methods for creating raw response objects (body not yet stringified)
-  static BadRequest(message?: string, context?: ErrorContext, headers?: ApiResponse['headers']): HTTPException {
+  static BadRequest(message?: string, context?: ErrorContext, headers?: HTTPResponse['headers']): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.BAD_REQUEST, message, context, headers);
   }
 
-  static Unauthorized(message?: string, context?: ErrorContext, headers?: ApiResponse['headers']): HTTPException {
+  static Unauthorized(message?: string, context?: ErrorContext, headers?: HTTPResponse['headers']): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.UNAUTHORIZED, message, context, headers);
   }
 
-  static Forbidden(message?: string, context?: ErrorContext, headers?: ApiResponse['headers']): HTTPException {
+  static Forbidden(message?: string, context?: ErrorContext, headers?: HTTPResponse['headers']): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.FORBIDDEN, message, context, headers);
   }
 
-  static NotFound(message?: string, context?: ErrorContext, headers?: ApiResponse['headers']): HTTPException {
+  static NotFound(message?: string, context?: ErrorContext, headers?: HTTPResponse['headers']): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.NOT_FOUND, message, context, headers);
   }
 
-  static Conflict(message?: string, context?: ErrorContext, headers?: ApiResponse['headers']): HTTPException {
+  static Conflict(message?: string, context?: ErrorContext, headers?: HTTPResponse['headers']): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.CONFLICT, message, context, headers);
   }
 
   static UnprocessableContent(
     message?: string,
     context?: ErrorContext,
-    headers?: ApiResponse['headers'],
+    headers?: HTTPResponse['headers'],
   ): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.UNPROCESSABLE_CONTENT, message, context, headers);
   }
@@ -89,7 +89,7 @@ export class Response {
   static InternalServerError(
     message?: string,
     context?: ErrorContext,
-    headers?: ApiResponse['headers'],
+    headers?: HTTPResponse['headers'],
   ): HTTPException {
     return new HTTPException(HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR, message, context, headers);
   }

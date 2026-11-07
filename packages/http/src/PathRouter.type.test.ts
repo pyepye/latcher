@@ -2,13 +2,13 @@ import { createMockSchema } from '@latcher/testing';
 
 import { PathRouter } from './PathRouter.js';
 import { NoContent } from './Response.js';
-import type { ApiRequest, HandlerResponse, HTTPFilterInput, PathParams } from './types.js';
+import type { HandlerResponse, HTTPFilterInput, HTTPRequest, PathParams } from './types.js';
 
 interface Item {
   name: string;
 }
 
-type ItemsRequest<TBody> = ApiRequest<{ path: Record<never, never>; body: TBody }>;
+type ItemsRequest<TBody> = HTTPRequest<{ path: Record<never, never>; body: TBody }>;
 
 function readsTenant(input: HTTPFilterInput): boolean {
   return input.headers['x-tenant'] === 'acme';

@@ -1,5 +1,4 @@
 export type {
-  ApiResponse,
   Bytes,
   CorsConfig,
   CorsOriginFunction,
@@ -10,14 +9,15 @@ export type {
   FinalizedHTTPResponse,
   HandlerResponse,
   HTTPAdapter,
+  HTTPMethod,
   HTTPResponse,
-  HttpMethod,
   JsonBody,
   NormalizedHTTPEvent,
   PathParams,
   ResponseBody,
   ResponseKind,
   ResponseTypeOption,
+  RouteDefinition as HTTPRouteDefinition,
 } from '@latcher/http';
 export {
   BadRequest,
@@ -44,15 +44,15 @@ export type { ALBMatcherOptions, ALBMatcherOptionsTypes } from './ALBMatcher.js'
 export { ALBMatcher, createALBMatcher, defineRoute } from './ALBMatcher.js';
 export { albAdapter } from './albAdapter.js';
 export type {
-  ApiHandler,
-  ApiHandlerTypes,
-  ApiRequest,
-  ApiRequestTypes,
   HTTPFilterInput,
   HTTPFilterInputTypes,
   HTTPFilters,
   HTTPFiltersTypes,
+  HTTPHandler,
+  HTTPHandlerTypes,
   HTTPMiddleware,
+  HTTPRequest,
+  HTTPRequestTypes,
   RouteDefinition,
   RouteDefinitionTypes,
 } from './types.js';

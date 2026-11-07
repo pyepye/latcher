@@ -4,7 +4,7 @@ import { createMockSchema, type MockSchema } from '@latcher/testing';
 import { createAPIGatewayMatcher, defineRoute } from './APIGatewayMatcher.js';
 import type { APIGatewayAuth, IamAuth, LambdaAuth } from './auth.js';
 import { cognitoAuth, iamAuth, type jwtAuth, lambdaAuth, noAuth } from './presets.js';
-import type { ApiRequest } from './types.js';
+import type { HTTPRequest } from './types.js';
 
 type Query = Record<string, string | undefined>;
 type SeatsContext = { orgId: string; seats: number };
@@ -13,22 +13,22 @@ const seatsSchema: MockSchema<{ output: SeatsContext }> = createMockSchema<Seats
 const orgAuth: AuthPreset<{ input: APIGatewayAuth; output: LambdaAuth<{ context: SeatsContext }> }> =
   lambdaAuth(seatsSchema);
 
-function handlesOrg(request: ApiRequest<{ query: Query; auth: AuthOf<typeof orgAuth> }>): Promise<HandlerResponse> {
+function handlesOrg(request: HTTPRequest<{ query: Query; auth: AuthOf<typeof orgAuth> }>): Promise<HandlerResponse> {
   expectTypeOf(request.auth.context).toEqualTypeOf<SeatsContext>();
   return Promise.resolve({ seats: request.auth.context.seats });
 }
 
-function handlesIam(request: ApiRequest<{ query: Query; auth: IamAuth }>): Promise<HandlerResponse> {
+function handlesIam(request: HTTPRequest<{ query: Query; auth: IamAuth }>): Promise<HandlerResponse> {
   return Promise.resolve({ accountId: request.auth.iam.accountId });
 }
 
 function handlesAnyAuth(
-  _request: ApiRequest<{ query: Query; auth: APIGatewayAuth; body: { sku: string } }>,
+  _request: HTTPRequest<{ query: Query; auth: APIGatewayAuth; body: { sku: string } }>,
 ): Promise<HandlerResponse> {
   return Promise.resolve(undefined);
 }
 
-function handlesNoAuth(_request: ApiRequest<{ query: Query; auth: undefined }>): Promise<HandlerResponse> {
+function handlesNoAuth(_request: HTTPRequest<{ query: Query; auth: undefined }>): Promise<HandlerResponse> {
   return Promise.resolve(undefined);
 }
 
@@ -106,8 +106,8 @@ suite('API Gateway auth preset types', () => {
     });
   });
 
-  test('ApiRequest refuses a type in the auth slot that is not API Gateway auth', () => {
+  test('HTTPRequest refuses a type in the auth slot that is not API Gateway auth', () => {
     // @ts-expect-error - a body type in the auth slot
-    expectTypeOf<ApiRequest<{ query: Query; auth: { sku: string } }>>();
+    expectTypeOf<HTTPRequest<{ query: Query; auth: { sku: string } }>>();
   });
 });

@@ -224,7 +224,7 @@ suite('Response', () => {
       });
     });
 
-    test('sends a string in an ApiResponse on a JSON route as a JSON string', () => {
+    test('sends a string in an HTTPResponse on a JSON route as a JSON string', () => {
       const result = response.create(Response.Ok('hello'));
 
       expect(result).toEqual({
@@ -458,7 +458,7 @@ suite('Response', () => {
       expect(result.headers).toEqual({ 'content-type': 'text/csv' });
     });
 
-    test('keeps the status and headers of an ApiResponse on a text route', () => {
+    test('keeps the status and headers of an HTTPResponse on a text route', () => {
       const result = response.create(Response.Created('ok', { location: '/labels/1' }), text);
 
       expect(result).toEqual({

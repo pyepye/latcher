@@ -6,9 +6,9 @@ import { createAPIGatewayV1Event, createMockContext } from '@latcher/testing';
 import { createAPIGatewayMatcher } from './APIGatewayMatcher.js';
 import type { APIGatewayAuth, CognitoAuth, IamAuth, JwtAuth, LambdaAuth } from './auth.js';
 import { cognitoAuth, iamAuth, jwtAuth, lambdaAuth, noAuth } from './presets.js';
-import type { ApiRequest } from './types.js';
+import type { HTTPRequest } from './types.js';
 
-type OrdersRequest<TAuth extends APIGatewayAuth> = ApiRequest<{
+type OrdersRequest<TAuth extends APIGatewayAuth> = HTTPRequest<{
   path: Record<never, never>;
   auth: TAuth;
   body: undefined;

@@ -160,7 +160,7 @@ apiMatcher.route({
 
 | Filter | Type | Description |
 | --- | --- | --- |
-| `method` | `AnyHttpMethod` | The request method. Lower case is uppercased for you, so `'get'` and `'GET'` register the same route |
+| `method` | `AnyHTTPMethod` | The request method. Lower case is uppercased for you, so `'get'` and `'GET'` register the same route |
 | `path` | `string` | A path pattern, with `:name` marking each param. Not a `FilterStringMatcher` |
 | `custom` | `(input: HTTPFilterInput) => boolean \| Promise<boolean>` | Given `{ method, path, headers, multiValueHeaders, query, multiValueQuery, body, auth, event }`, where `path` is the raw path string and `body` is the request body before parsing. Can be async |
 
@@ -218,11 +218,11 @@ and nothing else.
 Handlers take one argument and return the body they want on the wire.
 
 ```ts
-import type { ApiRequest, HandlerResponse } from '@latcher/apigateway'
+import type { HTTPRequest, HandlerResponse } from '@latcher/apigateway'
 import { NotFound, Ok } from '@latcher/apigateway'
 
 export async function getOrder(
-  request: ApiRequest<{ path: { orderId: string } }>,
+  request: HTTPRequest<{ path: { orderId: string } }>,
 ): Promise<HandlerResponse<{ body: Order }>> {
   const order = await orders.get(request.path.orderId)
   if (!order) {
@@ -301,7 +301,7 @@ than in the handler. It still happens only once.
 
 ### Response type
 
-`HandlerResponse<{ body: Order }>` is `ApiResponse<{ body: Order }> | Order | HTTPException`. The `body` key
+`HandlerResponse<{ body: Order }>` is `HTTPResponse<{ body: Order }> | Order | HTTPException`. The `body` key
 is the body the route's [response type](#response-types) takes. You can return the body on its own, a full
 `{ statusCode, body, headers }` or an error helper. It defaults to a JSON body. See
 [Responses](#responses) for what the matcher does with each.
@@ -345,11 +345,11 @@ written both ways to compare.
 ### Annotated handlers
 
 Annotating the request yourself splits route setup from business logic, using
-[`ApiRequest`](#type-arguments) and your own types.
+[`HTTPRequest`](#type-arguments) and your own types.
 
 ```ts
 // handlers/orders.ts
-import type { APIGatewayAuth, ApiRequest, HandlerResponse } from '@latcher/apigateway'
+import type { APIGatewayAuth, HTTPRequest, HandlerResponse } from '@latcher/apigateway'
 import { Created } from '@latcher/apigateway'
 import { z } from 'zod'
 
@@ -357,7 +357,7 @@ export const NewOrderSchema = z.object({ sku: z.string(), quantity: z.number() }
 type NewOrder = z.infer<typeof NewOrderSchema>
 
 export async function createOrder(
-  request: ApiRequest<{ path: { orgId: string }; auth: APIGatewayAuth; body: NewOrder }>,
+  request: HTTPRequest<{ path: { orgId: string }; auth: APIGatewayAuth; body: NewOrder }>,
 ): Promise<HandlerResponse<{ body: Order }>> {
   const { orgId } = request.path
   const { sku, quantity } = request.body
@@ -392,8 +392,8 @@ out of the pattern so you are not keeping a second copy of it in step. Check it 
 patterns](#path-patterns) first, since a pattern ending in a literal segment gives you nothing and writing
 the type out by hand is the answer there.
 
-`ApiRequest` takes one object whose keys are `path`, `query`, `auth`, `body` and `event`. A key you leave out
-keeps its default, so `ApiRequest<{ body: NewOrder }>` types only the body. [Type arguments](#type-arguments)
+`HTTPRequest` takes one object whose keys are `path`, `query`, `auth`, `body` and `event`. A key you leave out
+keeps its default, so `HTTPRequest<{ body: NewOrder }>` types only the body. [Type arguments](#type-arguments)
 has each key and its default.
 
 ## Schema validation
@@ -593,7 +593,7 @@ throw Conflict('Shipped orders cannot be cancelled', { orderId: path.orderId, st
 The context can be any JSON value, and the compiler rejects one JSON cannot carry, such as a `Map`.
 
 For an error status with no helper, throw an `HTTPException` with the status first. It takes only a 4xx
-or 5xx, so any other status fails the compile. For any other status, return an `ApiResponse` yourself.
+or 5xx, so any other status fails the compile. For any other status, return an `HTTPResponse` yourself.
 `HTTP_STATUS_CODES` is exported if you would rather not write the number.
 
 ```ts
@@ -697,7 +697,7 @@ it came through. It is `undefined` on an unsecured route.
 Check `auth.type` first, and TypeScript narrows `auth` to that variant.
 
 ```ts
-async function listOrders({ auth }: ApiRequest) {
+async function listOrders({ auth }: HTTPRequest) {
   if (auth?.type !== 'jwt') throw Unauthorized()
 
   const groups = auth.claims['cognito:groups'] ?? [] // string[]
@@ -773,11 +773,11 @@ A preset is a plain value, so define it once and import it wherever it is needed
 handler, `AuthOf` reads the auth type off a preset.
 
 ```ts
-import type { ApiRequest, AuthOf } from '@latcher/apigateway'
+import type { HTTPRequest, AuthOf } from '@latcher/apigateway'
 
 import { orgAuth } from './auth.js'
 
-export async function listOrders({ auth }: ApiRequest<{ query: Query; auth: AuthOf<typeof orgAuth> }>) {
+export async function listOrders({ auth }: HTTPRequest<{ query: Query; auth: AuthOf<typeof orgAuth> }>) {
   return orders.list(auth.context.orgId)
 }
 ```
@@ -898,7 +898,7 @@ handler.
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `origin` | `string \| string[] \| CorsOriginFunction` | Yes | | A single origin, a list to match the request's origin against, or a function returning the origin to allow |
-| `methods` | `HttpMethod[]` | No | The methods registered for the path, plus `OPTIONS` | Overrides `Access-Control-Allow-Methods` on a preflight |
+| `methods` | `HTTPMethod[]` | No | The methods registered for the path, plus `OPTIONS` | Overrides `Access-Control-Allow-Methods` on a preflight |
 | `allowedHeaders` | `string[]` | No | Whatever the request asked for in `Access-Control-Request-Headers` | `Access-Control-Allow-Headers` on a preflight |
 | `exposedHeaders` | `string[]` | No | | `Access-Control-Expose-Headers` on a non-preflight response |
 | `credentials` | `boolean` | No | `false` | Sets `Access-Control-Allow-Credentials` |
@@ -1055,12 +1055,11 @@ All exported from `@latcher/apigateway`.
 
 | Type | Description |
 | --- | --- |
-| `ApiRequest<{ path, query, auth, body, event }>` | The handler argument |
-| `HandlerResponse<{ body }>` | Handler return type, `ApiResponse<{ body }> \| body \| HTTPException` |
-| `ApiResponse<{ body }>` | `{ statusCode, body, headers? }` |
-| `HTTPResponse<{ body }>` | An alias of `ApiResponse<{ body }>`, and what the helpers return |
-| `ApiHandler<{ path, query, auth, body, response, event }>` | The handler signature |
-| `RouteDefinition<{ pathPattern, path, query, auth, body, response, method, event }>` | A full route passed to `route()` |
+| `HTTPRequest<{ path, query, auth, body, event }>` | The handler argument |
+| `HandlerResponse<{ body }>` | Handler return type, `HTTPResponse<{ body }> \| body \| HTTPException` |
+| `HTTPResponse<{ body }>` | `{ statusCode, body, headers? }`, and what the helpers return |
+| `HTTPHandler<{ path, query, auth, body, response, event }>` | The handler signature |
+| `RouteDefinition<{ pathPattern, path, query, auth, body, response, method, responseType, contentType, event }>` | A full route passed to `route()` |
 | `PathParams<pattern>` | The params a pattern names, so `PathParams<'/orders/:orderId'>` is `{ orderId: string }` |
 | `JsonBody` | What a JSON route returns: an object, an array, `null` or `undefined` |
 | `Html` | An HTML body, which only `Html()` makes |
@@ -1080,9 +1079,9 @@ All exported from `@latcher/apigateway`.
 | `CorsConfig` | The `cors` option |
 | `CorsOriginFunction` | A dynamic `origin`, `(origin, path) => string \| undefined` |
 | `APIGatewayMatcherOptions<{ auth, responseType, errors, contentType }>` | Options for `createAPIGatewayMatcher`, including the default `auth` preset |
-| `ApiRequestTypes`, `ApiHandlerTypes`, `HTTPFiltersTypes`, `HTTPFilterInputTypes`, `RouteDefinitionTypes`, `APIGatewayMatcherOptionsTypes` | The keys each generic type accepts, for [forwarding a generic](/docs/handlers#typing-a-request) |
-| `AnyHttpMethod` | What the `method` filter accepts, upper or lower case |
-| `HttpMethod` | The upper case methods |
+| `HTTPRequestTypes`, `HTTPHandlerTypes`, `HTTPFiltersTypes`, `HTTPFilterInputTypes`, `RouteDefinitionTypes`, `APIGatewayMatcherOptionsTypes` | The keys each generic type accepts, for [forwarding a generic](/docs/handlers#typing-a-request) |
+| `AnyHTTPMethod` | What the `method` filter accepts, upper or lower case |
+| `HTTPMethod` | The upper case methods |
 | `APIGatewayEvent` | `request.event`, a union of both payload versions |
 | `APIGatewayResult` | What the matcher hands back to Lambda |
 | `APIGatewayV1EventType`, `APIGatewayV2EventType` | One payload version each |
@@ -1112,13 +1111,15 @@ The generic types above take one object. Its keys are the names of the propertie
 | `query` | `request.query` | `Record<string, unknown>` on `HTTPMiddleware`, `Record<string, string \| undefined>` elsewhere |
 | `auth` | `request.auth` | `APIGatewayAuth` |
 | `body` | `request.body` | `unknown`. On a route without a `bodySchema`, the `method` picks `unknown` or `undefined` |
-| `method` | The `method` filter on `RouteDefinition` and `HTTPFilters` | `AnyHttpMethod` |
-| `response` | What the handler returns | Any kind on `HTTPMiddleware`, `JsonBody` elsewhere |
+| `method` | The `method` filter on `RouteDefinition` and `HTTPFilters` | `AnyHTTPMethod` |
+| `response` | What the handler returns | Any kind on `HTTPMiddleware`, the body of `responseType` on `RouteDefinition`, `JsonBody` elsewhere |
+| `responseType` | The `responseType` of the route. `RouteDefinition` only | `'json'` |
+| `contentType` | The content type of the route. `RouteDefinition` only | `string` |
 | `event` | `request.event` | `APIGatewayEvent` |
 
-`ApiRequest` takes `path`, `query`, `auth`, `body` and `event`. `ApiHandler` and `HTTPMiddleware` add
-`response`. `RouteDefinition` adds `pathPattern`, `response` and `method`, and derives `path` from
-`pathPattern`. Leave a key out and it takes its default, so `ApiRequest<{ path: { orderId: string } }>` types
+`HTTPRequest` takes `path`, `query`, `auth`, `body` and `event`. `HTTPHandler` and `HTTPMiddleware` add
+`response`. `RouteDefinition` adds `pathPattern`, `response`, `method`, `responseType` and `contentType`, and derives `path` from
+`pathPattern`. Leave a key out and it takes its default, so `HTTPRequest<{ path: { orderId: string } }>` types
 the path and leaves the query, auth and body loose. See [Typing a request](/docs/handlers#typing-a-request)
 for the rules.
 
@@ -1174,7 +1175,7 @@ apiMatcher
   },
   {
     path: 'handlers/orders.ts',
-    code: `import type { APIGatewayAuth, ApiRequest, HandlerResponse } from '@latcher/apigateway'
+    code: `import type { APIGatewayAuth, HTTPRequest, HandlerResponse } from '@latcher/apigateway'
 import { Created, NotFound, Ok } from '@latcher/apigateway'
 import { logger } from '@latcher/base'
 
@@ -1185,7 +1186,7 @@ type OrgPath = { orgId: string }
 type OrderPath = { orgId: string; orderId: string }
 
 export async function listOrders(
-  request: ApiRequest<{ path: OrgPath; query: ListOrdersQuery }>,
+  request: HTTPRequest<{ path: OrgPath; query: ListOrdersQuery }>,
 ): Promise<HandlerResponse<{ body: Order[] }>> {
   const { orgId } = request.path
   // The schema marks status optional with no default, so the handler picks one when it is absent
@@ -1194,7 +1195,7 @@ export async function listOrders(
   return Ok(await orders.list(orgId, status))
 }
 
-export async function getOrder(request: ApiRequest<{ path: OrderPath }>): Promise<HandlerResponse<{ body: Order }>> {
+export async function getOrder(request: HTTPRequest<{ path: OrderPath }>): Promise<HandlerResponse<{ body: Order }>> {
   const { orgId, orderId } = request.path
 
   const order = await orders.get(orgId, orderId)
@@ -1206,7 +1207,7 @@ export async function getOrder(request: ApiRequest<{ path: OrderPath }>): Promis
 }
 
 export async function createOrder(
-  request: ApiRequest<{ path: OrgPath; auth: APIGatewayAuth; body: NewOrder }>,
+  request: HTTPRequest<{ path: OrgPath; auth: APIGatewayAuth; body: NewOrder }>,
 ): Promise<HandlerResponse<{ body: Order }>> {
   const { orgId } = request.path
   const { sku, quantity } = request.body
