@@ -35,6 +35,9 @@
     "serverless"
   ],
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@latcher/testing": "workspace:*",
     "@types/aws-lambda": "catalog:",

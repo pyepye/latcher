@@ -36,6 +36,9 @@
     "testing"
   ],
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@aws-sdk/util-dynamodb": "catalog:",
     "@standard-schema/spec": "catalog:"

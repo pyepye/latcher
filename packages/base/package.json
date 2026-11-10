@@ -47,6 +47,9 @@
     "serverless"
   ],
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@standard-schema/spec": "catalog:"
   },

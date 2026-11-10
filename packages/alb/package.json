@@ -36,6 +36,9 @@
     "serverless"
   ],
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@latcher/http": "workspace:*"
   },

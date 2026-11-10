@@ -5,5 +5,5 @@ export const baseConfig: Options = {
   dts: true,
   clean: true,
   sourcemap: true,
-  target: 'node24',
+  target: 'node22',
 };

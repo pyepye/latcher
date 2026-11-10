@@ -48,6 +48,9 @@
     "serverless"
   ],
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
   "peerDependencies": {
     "@latcher/base": "workspace:^",
     "@standard-schema/spec": "catalog:"
