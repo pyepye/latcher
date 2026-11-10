@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
-import { DeleteCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { DeleteCommand, PutCommand, paginateScan, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import z from 'zod';
 
 import { ddb, TABLE_NAME } from '../config.js';
@@ -15,8 +15,11 @@ function byCreatedAt(first: TTodo, second: TTodo): number {
 
 // A scan reads the whole table, which suits a demo list of a few items
 export async function findTodos(): Promise<TTodo[]> {
-  const result = await ddb.send(new ScanCommand({ TableName: TABLE_NAME }));
-  const todos = TodoRowsSchema.parse(result.Items ?? []);
+  const rows: unknown[] = [];
+  for await (const page of paginateScan({ client: ddb }, { TableName: TABLE_NAME })) {
+    rows.push(...(page.Items ?? []));
+  }
+  const todos = TodoRowsSchema.parse(rows);
   return todos.toSorted(byCreatedAt);
 }
 

@@ -4,6 +4,7 @@ A deployable CDK app that serves a to-do website from one Lambda function. The m
 `html`, so the routes return pages and page fragments made with [Nunjucks](https://mozilla.github.io/nunjucks/).
 [HTMX](https://htmx.org/) sends each change to the server and swaps in the HTML it gets back.
 [Alpine.js](https://alpinejs.dev/) handles the parts that never need the server.
+[Blades CSS](https://blades.dev/) styles the page.
 
 ```
 Browser
@@ -12,7 +13,7 @@ Browser
         ├── GET    /            showTodos   the full page
         ├── POST   /todos       createTodo  one new <li>
         ├── PUT    /todos/:id   renameTodo  the changed <li>
-        ├── PATCH  /todos/:id   toggleTodo  the changed <li>
+        ├── PATCH  /todos/:id   setTodoDone the changed <li>
         ├── DELETE /todos/:id   deleteTodo  an empty body, which removes the <li>
         └── GET    /api/todos   listTodos   JSON, because the route sets responseType 'json'
             └── DynamoDB table, one row per to-do
@@ -24,11 +25,12 @@ The steps to run it are in [Prerequisites](#prerequisites), [Permissions](#permi
 
 | Part | Where | Job |
 | --- | --- | --- |
-| HTML matcher | `src/site.ts` | Sets `responseType: 'html'` and `errors.html`, so every route and every error answers with HTML |
+| HTML matcher | `src/site.ts` | Sets `responseType: 'html'` and `errors.html`, so routes and their errors answer with HTML unless a route sets a different response type |
 | Nunjucks | `src/views.ts`, `src/templates/` | Renders the templates with `autoescape` on, then wraps the result in `Html()` |
 | HTMX | `hx-*` attributes in the templates | Sends forms and clicks to the routes, and swaps the returned HTML into the page |
 | Alpine.js | `x-*` and `@` attributes in the templates | The all / active / done filter, the inline rename form and the characters-left counter |
 | zod | `src/utils/schemas.ts` | Turns the form body into typed fields and checks the title |
+| Blades CSS | `<link>` and `<style>` in `layout.njk` | Styles the plain HTML elements, `role="group"` controls and `<article>` cards, in light or dark mode to match the OS. `data-compact` on `<html>` keeps the text and controls small |
 
 ### HTML routes and Html()
 
@@ -37,10 +39,11 @@ so the template engine has to. `src/views.ts` turns on Nunjucks `autoescape`, so
 `<script>` shows as text.
 
 An HTML matcher needs `errors.html`. Here it is `errorPage` in `src/views.ts`, which renders
-`error.njk` for every error. That includes a 404 for a path no route matches, and a 422 when the form body
-fails its schema. For a 422 the page lists the schema's messages.
+`error.njk` for every HTML error. That includes a 404 for a path no route matches, and a 422 when the form
+body fails its schema. For a 422 the page lists the schema's messages.
 
-`GET /api/todos` sets `responseType: 'json'`, so one HTML matcher also serves a JSON route.
+`GET /api/todos` sets `responseType: 'json'`, so one HTML matcher also serves a JSON route. The errors of that
+route are JSON too.
 
 ### Form bodies
 
@@ -52,12 +55,25 @@ characters long.
 ### Errors in the page
 
 HTMX does not swap a 4xx or 5xx response by default. The `htmx-config` meta tag in `layout.njk` changes
-that. It takes the `#error` section from the error page and puts it in the `#errors` box at the top of the
+that. It takes the `#error` card from the error page and puts it in the `#errors` box at the top of the
 page. Each new request clears the box.
 
-### Scripts from the CDN
+Some failures have no `#error` card to show: a lost connection, a timeout, or a JSON error from API Gateway
+itself. For these, `layout.njk` shows a fixed message. The `timeout` in the `htmx-config` meta tag is 15 seconds,
+which is more than the 10 second Lambda timeout.
 
-HTMX and Alpine.js load from jsDelivr. Each script tag pins an exact version and has an `integrity` hash,
+### Requests in progress
+
+`hx-disabled-elt` disables the controls while a request runs. The new to-do form disables its input and button.
+Each row disables its `fieldset`, which disables every control in the row, so one row has only one request at a
+time. If a tick fails, the checkbox goes back to the state the server sent.
+
+A disabled control loses focus, and a swap removes the old control, so each control has a `data-focus-after`
+attribute. It holds the ID of the control that gets focus after the request.
+
+### Files from the CDN
+
+HTMX, Alpine.js and Blades CSS load from jsDelivr. Each tag pins an exact version and has an `integrity` hash,
 so the browser refuses a file whose content is different. If you change a version, change its hash too:
 
 ```bash
@@ -135,7 +151,9 @@ curl -i -X POST -d 'title=' "$SITE/todos"
 aws logs tail /aws/lambda/http-api-dynamodb-htmx-todo-site --since 10m --format short
 ```
 
-The middleware in `src/middleware/logInvocation.ts` logs `Handling site request` for each request.
+The middleware in `src/middleware/logInvocation.ts` logs `Handling site request` for each request that matches
+a route and passes validation. A path no route matches, or a body that fails its schema, gets an error response
+before the middleware runs, so neither one logs this line.
 `isHtmxRequest` is `true` when HTMX sent it, which it shows with the `hx-request` header. `createTodo` also
 logs `To-do created`.
 
@@ -146,8 +164,8 @@ Note: the group name is `/aws/lambda/<stackName>-site`, so it changes if you dep
 
 One DynamoDB table with `id` as its partition key. Each row holds `title`, `done` and `createdAt`.
 
-The list is a scan sorted by `createdAt`, which suits a demo with a few rows. A real list would use a query
-on a key that keeps the rows in order.
+The list is a scan sorted by `createdAt`, which suits a demo with a few rows. One scan call returns at most
+1 MB, so `findTodos` reads every page. A real list would use a query on a key that keeps the rows in order.
 
 Rename, tick and delete use `attribute_exists(id)`, so a to-do that another tab deleted gets a 404.
 

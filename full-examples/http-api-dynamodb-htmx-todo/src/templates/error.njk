@@ -1,7 +1,7 @@
 {% extends "layout.njk" %}
 
 {% block content %}
-<section id="error" class="error" role="alert" x-data="{ open: true }" x-show="open">
+<article id="error" class="error" role="alert" x-data="{ open: true }" x-show="open">
   <strong>{{ statusCode }} {{ statusText }}</strong>
   {% if issueMessages | length %}
   <ul>
@@ -12,8 +12,8 @@
   {% else %}
   <p>{{ message }}</p>
   {% endif %}
-  <button type="button" @click="open = false">Dismiss</button>
-</section>
+  <button type="button" class="secondary outline" @click="open = false">Dismiss</button>
+</article>
 
 <p><a href="/">Back to the list</a></p>
 {% endblock %}

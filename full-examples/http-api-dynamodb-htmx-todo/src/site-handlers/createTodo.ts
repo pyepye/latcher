@@ -3,7 +3,7 @@ import { logger } from '@latcher/base';
 
 import { insertTodo } from '../utils/dynamodb.js';
 import { TitleFormSchema } from '../utils/schemas.js';
-import { render } from '../views.js';
+import { renderTodoItem } from '../views.js';
 
 export const createTodo = defineRoute({
   filters: {
@@ -17,5 +17,5 @@ export const createTodo = defineRoute({
 
   logger.info({ message: 'To-do created', id: todo.id });
 
-  return Created(render('todoItem.njk', { todo }));
+  return Created(renderTodoItem(todo));
 });

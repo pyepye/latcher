@@ -2,7 +2,7 @@ import { defineRoute, NotFound } from '@latcher/apigateway';
 
 import { updateTitle } from '../utils/dynamodb.js';
 import { TitleFormSchema } from '../utils/schemas.js';
-import { render } from '../views.js';
+import { renderTodoItem } from '../views.js';
 
 export const renameTodo = defineRoute({
   filters: {
@@ -17,5 +17,5 @@ export const renameTodo = defineRoute({
   const todo = await updateTitle(id, request.body.title);
   if (!todo) throw NotFound(`To-do ${id} not found`);
 
-  return render('todoItem.njk', { todo });
+  return renderTodoItem(todo);
 });

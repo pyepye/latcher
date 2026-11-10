@@ -2,9 +2,9 @@ import { defineRoute, NotFound } from '@latcher/apigateway';
 
 import { updateDone } from '../utils/dynamodb.js';
 import { DoneFormSchema } from '../utils/schemas.js';
-import { render } from '../views.js';
+import { renderTodoItem } from '../views.js';
 
-export const toggleTodo = defineRoute({
+export const setTodoDone = defineRoute({
   filters: {
     method: 'PATCH',
     path: '/todos/:id',
@@ -17,5 +17,5 @@ export const toggleTodo = defineRoute({
   const todo = await updateDone(id, request.body.done);
   if (!todo) throw NotFound(`To-do ${id} not found`);
 
-  return render('todoItem.njk', { todo });
+  return renderTodoItem(todo);
 });

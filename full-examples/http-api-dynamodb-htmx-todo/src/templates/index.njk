@@ -3,33 +3,51 @@
 {% block content %}
 <h1>To-dos</h1>
 
-<div x-data="{ title: '', maxLength: {{ maxTitleLength }} }">
+<article x-data="{ title: '', maxLength: {{ maxTitleLength }} }">
   <form
-    class="new-todo"
     hx-post="/todos"
     hx-target="#todo-list"
     hx-swap="beforeend"
-    @htmx:after-request="if ($event.detail.successful) title = ''"
+    hx-disabled-elt="find input, find button"
+    @htmx:after-request="if ($event.detail.successful) title = ''; $refs.title.focus()"
   >
-    <input type="text" name="title" x-model="title" placeholder="What needs doing?" autocomplete="off" required>
-    <button>Add</button>
+    <label for="new-todo-title">New to-do</label>
+    <fieldset role="group">
+      <input
+        id="new-todo-title"
+        type="text"
+        name="title"
+        x-model="title"
+        x-ref="title"
+        :aria-invalid="title.length > maxLength"
+        aria-describedby="new-todo-hint"
+        placeholder="What needs doing?"
+        autocomplete="off"
+        required
+      >
+      <button>Add</button>
+    </fieldset>
+    <small id="new-todo-hint" class="hint" :class="{ over: title.length > maxLength }" x-text="`${maxLength - title.length} characters left`"></small>
   </form>
-  <p class="hint" :class="{ over: title.length > maxLength }" x-text="`${maxLength - title.length} characters left`"></p>
-</div>
+</article>
 
-<section x-data="{ filter: 'all' }">
-  <div class="filters">
+<article x-data="{ filter: 'all' }">
+  <div role="group" class="filters" aria-label="Show">
     {% for option in ['all', 'active', 'done'] %}
-    <button type="button" @click="filter = '{{ option }}'" :aria-pressed="filter === '{{ option }}'">
-      {{ option | capitalize }}
-    </button>
+    <button
+      type="button"
+      @click="filter = '{{ option }}'"
+      :aria-pressed="filter === '{{ option }}'"
+      :class="filter === '{{ option }}' ? '' : 'secondary outline'"
+    >{{ option | capitalize }}</button>
     {% endfor %}
   </div>
 
-  <ul id="todo-list" class="todos">
+  {# A swap removes the control that had focus, and a disabled control loses focus, so focus moves by ID. HTMX resets detail.elt to this list when the control is gone #}
+  <ul id="todo-list" class="todos" @htmx:after-request="document.getElementById($event.detail.requestConfig.elt.dataset.focusAfter)?.focus()">
     {% for todo in todos %}
     {% include "todoItem.njk" %}
     {% endfor %}
   </ul>
-</section>
+</article>
 {% endblock %}

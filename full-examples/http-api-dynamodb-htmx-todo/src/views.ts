@@ -4,6 +4,8 @@ import { type ErrorInput, Html } from '@latcher/apigateway';
 import { Environment, FileSystemLoader } from 'nunjucks';
 import z from 'zod';
 
+import { MAX_TITLE_LENGTH, type TTodo } from './utils/schemas.js';
+
 // The CDK bundle copies src/templates next to the bundled index.mjs, so this path works in both places
 const templatesDir = fileURLToPath(new URL('./templates', import.meta.url));
 
@@ -12,8 +14,16 @@ const nunjucks = new Environment(new FileSystemLoader(templatesDir), { autoescap
 
 const IssuesSchema = z.array(z.object({ message: z.string() }));
 
-export function render(template: string, context: object): Html {
+function render(template: string, context: object): Html {
   return Html(nunjucks.render(template, context));
+}
+
+export function renderTodoItem(todo: TTodo): Html {
+  return render('todoItem.njk', { todo });
+}
+
+export function renderTodosPage(todos: TTodo[]): Html {
+  return render('index.njk', { title: 'To-dos', todos, maxTitleLength: MAX_TITLE_LENGTH });
 }
 
 function issueMessages(context: ErrorInput['context']): string[] {

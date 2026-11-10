@@ -1,17 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-compact>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {# HTMX drops 4xx and 5xx responses by default. This shows the #error part of the error page in #errors #}
+    {# Keep timeout above the 10 second Lambda timeout in lib/app-stack.ts, so the browser waits for the server's own answer #}
     <meta name="htmx-config" content='{
+      "timeout": 15000,
       "responseHandling": [
         { "code": "204", "swap": false },
         { "code": "[23]..", "swap": true },
-        { "code": "[45]..", "swap": true, "error": true, "target": "#errors", "select": "#error", "swapOverride": "innerHTML" }
+        { "code": "[45]..", "swap": true, "error": true, "target": "#errors", "select": "#error", "swapOverride": "innerHTML", "ignoreTitle": true }
       ]
     }'>
     <title>{{ title }} | Latcher to-dos</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@anyblades/blades@3.1.1/css/blades.min.css"
+      integrity="sha384-WmB24hRhTqFX4UaFX9s5PHIQzE+fKQOdO/jBWoHJhzug94uvESPqFLShFs9aU2jj"
+      crossorigin="anonymous"
+    >
     <script
       src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
       integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
@@ -24,30 +32,38 @@
       crossorigin="anonymous"
     ></script>
     <style>
-      body { font-family: system-ui, sans-serif; background: #f4f4f5; color: #18181b; margin: 0; }
-      main { max-width: 36rem; margin: 3rem auto; padding: 1.5rem; background: #fff; border-radius: 0.5rem; }
-      h1 { margin-top: 0; }
-      input[type=text] { padding: 0.4rem; font-size: 1rem; }
-      button { cursor: pointer; }
-      form.new-todo { display: flex; gap: 0.5rem; }
-      form.new-todo input { flex: 1; }
-      .hint { color: #71717a; font-size: 0.85rem; }
-      .hint.over { color: #dc2626; }
-      .filters { display: flex; gap: 0.5rem; margin: 1rem 0; }
-      .filters button[aria-pressed=true] { font-weight: bold; }
-      ul.todos { list-style: none; padding: 0; }
-      li.todo { padding: 0.4rem 0; border-bottom: 1px solid #e4e4e7; }
-      li.todo .view, li.todo form { display: flex; align-items: center; gap: 0.5rem; }
-      li.todo .title, li.todo form input { flex: 1; }
-      li.todo.done .title { text-decoration: line-through; color: #a1a1aa; }
-      .error { background: #fef2f2; border: 1px solid #fca5a5; padding: 0.75rem; border-radius: 0.25rem; }
+      main.container { max-width: 42rem; }
+      .hint.over { color: var(--pico-del-color); }
+      .filters:has(button:focus:not(:focus-visible)) { --pico-group-box-shadow: 0 0 0 #0000; }
+      ul.todos { padding: 0; margin: 0; }
+      ul.todos > li.todo { list-style: none; margin: 0; padding: 0.75rem 0; border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); }
+      ul.todos > li.todo:last-child { border-bottom: 0; }
+      li.todo > fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      li.todo .view { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      li.todo .view :is(input, button) { margin: 0; }
+      li.todo .title { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+      li.todo.done .title { text-decoration: line-through; color: var(--pico-muted-color); }
+      li.todo [role=group] { margin-bottom: 0; }
+      article.error { border-inline-start: 0.25rem solid var(--pico-del-color); }
       .htmx-request { opacity: 0.5; }
       [x-cloak] { display: none !important; }
     </style>
   </head>
   <body>
-    <main>
-      <div id="errors" x-data @htmx:before-request.window="$el.replaceChildren()"></div>
+    <main class="container">
+      {# This message covers a failed request with no #error to show: a lost connection, a timeout or a JSON error from API Gateway #}
+      <div
+        x-data="{ failedWithoutMessage: false }"
+        @htmx:before-request.window="failedWithoutMessage = false; $refs.errors.replaceChildren()"
+        @htmx:after-request.window="failedWithoutMessage = !$event.detail.successful && !$refs.errors.hasChildNodes()"
+      >
+        <article class="error" role="alert" x-show="failedWithoutMessage" x-cloak>
+          <strong>Request failed</strong>
+          <p>The server gave no answer, so your last change may not be saved. Check your connection and reload the page.</p>
+          <button type="button" class="secondary outline" @click="failedWithoutMessage = false">Dismiss</button>
+        </article>
+        <div id="errors" x-ref="errors"></div>
+      </div>
       {% block content %}{% endblock %}
     </main>
   </body>
