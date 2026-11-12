@@ -2,7 +2,7 @@ import { defineRoute, NotFound, Ok } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
 import { DEPOT_HEADER } from '../utils/constants.js';
-import { STOCK } from '../utils/warehouse.js';
+import { findOwn, STOCK } from '../utils/warehouse.js';
 
 // An HTTP API route on payload format 2.0. That payload has no multi-value form, so a query param
 // or a header sent twice arrives as one comma-joined string and the multi-value map holds that
@@ -10,7 +10,7 @@ import { STOCK } from '../utils/warehouse.js';
 export const getStockRecord = defineRoute({
   filters: { method: 'GET', path: '/inventory/:sku' },
 }).handle(async (request) => {
-  const record = STOCK[request.path.sku];
+  const record = findOwn(STOCK, request.path.sku);
   if (!record) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 
   logger.info({

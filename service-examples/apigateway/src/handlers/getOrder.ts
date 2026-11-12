@@ -4,7 +4,7 @@ import { logger } from '@latcher/base';
 import { withOrderContext } from '../middleware/withOrderContext.js';
 import { warehouseReadAuth } from '../utils/auth.js';
 import { OrderQuerySchema } from '../utils/schemas.js';
-import { ORDERS } from '../utils/warehouse.js';
+import { findOwn, ORDERS } from '../utils/warehouse.js';
 
 // A REST API request, so the event carries the multi-value forms of the headers and the query, and
 // a REQUEST authorizer has already put its principal and context on `auth`.
@@ -14,7 +14,7 @@ export const getOrder = defineRoute({
   querySchema: OrderQuerySchema,
   middleware: [withOrderContext],
 }).handle(async (request) => {
-  const order = ORDERS[request.path.orderId];
+  const order = findOwn(ORDERS, request.path.orderId);
   if (!order) throw NotFound(`Order ${request.path.orderId} does not exist`);
 
   logger.info({

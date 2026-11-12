@@ -2,7 +2,7 @@ import { defineRoute, NotFound, Ok } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
 import { auditAuth } from '../utils/auth.js';
-import { STOCK } from '../utils/warehouse.js';
+import { findOwn, STOCK } from '../utils/warehouse.js';
 
 // Behind the HTTP API's IAM authorizer, so the caller signs the request with SigV4 and `auth.iam`
 // carries the identity API Gateway resolved it to.
@@ -10,7 +10,7 @@ export const getStockAudit = defineRoute({
   filters: { method: 'GET', path: '/inventory/:sku/audit' },
   auth: auditAuth,
 }).handle(async (request) => {
-  const record = STOCK[request.path.sku];
+  const record = findOwn(STOCK, request.path.sku);
   if (!record) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 
   const { iam } = request.auth;

@@ -1,14 +1,14 @@
 import { Conflict, type HTTPRequest, type HTTPResponse, NoContent, NotFound } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
-import { STOCK } from '../utils/warehouse.js';
+import { findOwn, STOCK } from '../utils/warehouse.js';
 
 // A SKU can only be discarded once its stock is down to nothing, so a SKU that still has units
 // answers 409.
 export async function discardStockRecord(
   request: HTTPRequest<{ path: { sku: string } }>,
 ): Promise<HTTPResponse<{ body: undefined }>> {
-  const record = STOCK[request.path.sku];
+  const record = findOwn(STOCK, request.path.sku);
   if (!record) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 
   if (record.quantity > 0) {

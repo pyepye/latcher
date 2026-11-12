@@ -2,14 +2,14 @@ import { defineRoute, NotFound, Ok } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
 import { DEPOT_HEADER } from '../utils/constants.js';
-import { CONSIGNMENTS } from '../utils/warehouse.js';
+import { CONSIGNMENTS, findOwn } from '../utils/warehouse.js';
 
 // An HTTP API route on payload format 1.0, so the same adapter normalises it as a REST API request
 // and the multi-value maps are populated.
 export const getConsignment = defineRoute({
   filters: { method: 'GET', path: '/dispatch/:consignmentId' },
 }).handle(async (request) => {
-  const consignment = CONSIGNMENTS[request.path.consignmentId];
+  const consignment = findOwn(CONSIGNMENTS, request.path.consignmentId);
   if (!consignment) throw NotFound(`Consignment ${request.path.consignmentId} does not exist`);
 
   logger.info({

@@ -2,7 +2,7 @@ import { postToConnection, type WebSocketMessageRequest } from '@latcher/apigate
 import { logger } from '@latcher/base';
 
 import type { TStockAlert } from '../utils/schemas.js';
-import { STOCK } from '../utils/warehouse.js';
+import { findOwn, STOCK } from '../utils/warehouse.js';
 
 // Nothing a message handler returns reaches the client, so the reply goes back over the connection.
 export async function broadcastAlert({
@@ -11,7 +11,7 @@ export async function broadcastAlert({
   stage,
   body,
 }: WebSocketMessageRequest<{ body: TStockAlert }>): Promise<void> {
-  const quantity = STOCK[body.sku]?.quantity;
+  const quantity = findOwn(STOCK, body.sku)?.quantity;
 
   logger.info({ message: 'Stock alert broadcast', sku: body.sku, quantity });
 

@@ -23,19 +23,17 @@ import { redirectRetiredSku } from './handlers/redirectRetiredSku.js';
 import { uploadOrderManifest } from './handlers/uploadOrderManifest.js';
 import { logRequest } from './middleware/logRequest.js';
 import { staffAuth, stockAdjustmentAuth } from './utils/auth.js';
-import { ALLOWED_ORIGIN_SUFFIX, CHANNEL_HEADER, STAFF_ID_HEADER, STAFF_ROLE_HEADER } from './utils/constants.js';
+import { ALLOWED_ORIGIN_SUFFIX, CORS_ALLOWED_HEADERS, CORS_MAX_AGE_SECONDS } from './utils/constants.js';
 import { NewOrderSchema, OrderAmendmentSchema, OrderSchema, StockAdjustmentSchema } from './utils/schemas.js';
-
-const PREFLIGHT_MAX_AGE_SECONDS = 600;
 
 export const apiMatcher = createAPIGatewayMatcher({
   middleware: [logRequest],
   cors: {
     origin: (origin) => (origin.endsWith(ALLOWED_ORIGIN_SUFFIX) ? origin : undefined),
-    allowedHeaders: ['content-type', STAFF_ID_HEADER, STAFF_ROLE_HEADER, CHANNEL_HEADER],
+    allowedHeaders: CORS_ALLOWED_HEADERS,
     exposedHeaders: ['x-order-version', 'x-stock-quantity'],
     credentials: true,
-    maxAge: PREFLIGHT_MAX_AGE_SECONDS,
+    maxAge: CORS_MAX_AGE_SECONDS,
   },
 });
 

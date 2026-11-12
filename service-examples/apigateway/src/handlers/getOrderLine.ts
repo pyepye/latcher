@@ -1,7 +1,7 @@
 import { defineRoute, NotFound, Ok } from '@latcher/apigateway';
 import { logger } from '@latcher/base';
 
-import { ORDER_LINES, ORDERS } from '../utils/warehouse.js';
+import { findOwn, ORDER_LINES, ORDERS } from '../utils/warehouse.js';
 
 // Two path params in one route, so the request carries both.
 export const getOrderLine = defineRoute({
@@ -9,9 +9,9 @@ export const getOrderLine = defineRoute({
 }).handle(async (request) => {
   const { orderId, lineId } = request.path;
 
-  if (!ORDERS[orderId]) throw NotFound(`Order ${orderId} does not exist`);
+  if (!findOwn(ORDERS, orderId)) throw NotFound(`Order ${orderId} does not exist`);
 
-  const line = ORDER_LINES[lineId];
+  const line = findOwn(ORDER_LINES, lineId);
   if (!line) throw NotFound(`Line ${lineId} is not on order ${orderId}`);
 
   logger.info({ message: 'Order line read', orderId, lineId });

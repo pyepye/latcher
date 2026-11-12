@@ -461,9 +461,21 @@ await call(
   `${httpUrl}/inventory/brk-9`,
   {
     method: 'OPTIONS',
-    headers: { origin: ALLOWED_ORIGIN, 'access-control-request-method': 'PUT' },
+    headers: {
+      origin: ALLOWED_ORIGIN,
+      'access-control-request-method': 'PUT',
+      'access-control-request-headers': 'authorization, content-type',
+    },
   },
-  { status: 200, headers: { allow: 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS' } },
+  {
+    status: 200,
+    headers: {
+      allow: 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS',
+      'access-control-allow-methods': 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS',
+      'access-control-allow-headers': 'content-type, x-staff-id, x-staff-role, x-channel, authorization',
+      'access-control-max-age': '600',
+    },
+  },
 );
 
 await call(

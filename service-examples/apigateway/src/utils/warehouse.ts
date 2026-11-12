@@ -61,3 +61,7 @@ export const PACKING_SLIP_PNG: Record<string, Buffer> = {
 export function pendingOrders(): WarehouseOrder[] {
   return Object.values(ORDERS).filter((order) => order.status === 'pending');
 }
+
+export function findOwn<Item>(dictionary: Record<string, Item>, key: string): Item | undefined {
+  return Object.hasOwn(dictionary, key) ? dictionary[key] : undefined;
+}

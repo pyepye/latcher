@@ -3,7 +3,7 @@ import { logger } from '@latcher/base';
 
 import { reconciliationAuth } from '../utils/auth.js';
 import { StockAdjustmentSchema } from '../utils/schemas.js';
-import { STOCK } from '../utils/warehouse.js';
+import { findOwn, STOCK } from '../utils/warehouse.js';
 
 // Behind the HTTP API's policy-mode authorizer, which returns a context.
 export const reconcileStock = defineRoute({
@@ -11,7 +11,7 @@ export const reconcileStock = defineRoute({
   auth: reconciliationAuth,
   bodySchema: StockAdjustmentSchema,
 }).handle(async (request) => {
-  const record = STOCK[request.path.sku];
+  const record = findOwn(STOCK, request.path.sku);
   if (!record) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 
   logger.info({
