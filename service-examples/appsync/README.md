@@ -318,7 +318,7 @@ pnpm -F @latcher/service-example-appsync watch   # hotswap deploys
 pnpm -F @latcher/service-example-appsync synth   # render template
 ```
 
-`check` drives all three matchers with a synthetic event for every step. It catches a filter that can
+`check` drives all four matchers with a synthetic event for every step. It catches a filter that can
 never match without waiting for a deploy.
 
 ## Tear down

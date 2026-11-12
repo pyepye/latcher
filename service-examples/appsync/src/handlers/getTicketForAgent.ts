@@ -6,10 +6,14 @@ import type { TTicketId } from '../utils/schemas.js';
 import { findTicket, type Ticket } from '../utils/supportDesk.js';
 
 // The role comes from the authorizer's `resolverContext`, which AppSync copies onto `identity`.
-export function isAgent({ event }: AppSyncResolverFilterInput): boolean {
-  const resolverContext = isObject(event.identity) ? event.identity.resolverContext : undefined;
+export function hasAgentRole(identity: unknown): boolean {
+  const resolverContext = isObject(identity) ? identity.resolverContext : undefined;
 
   return isObject(resolverContext) && resolverContext.role === AGENT_ROLE;
+}
+
+export function isAgent({ event }: AppSyncResolverFilterInput): boolean {
+  return hasAgentRole(event.identity);
 }
 
 export async function getTicketForAgent({

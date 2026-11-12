@@ -2,7 +2,7 @@ import type { AppSyncAuthorizerRequest, AppSyncAuthorizerResponse } from '@latch
 import { Authorized, Denied } from '@latcher/appsync';
 import { logger } from '@latcher/base';
 
-import { BROKEN_TOKEN, TOKEN_GRANTS } from '../utils/constants.js';
+import { BROKEN_TOKEN, findGrant } from '../utils/constants.js';
 
 // Every response overrides the cache to 0 seconds, so a repeat request is authorised again rather
 // than served from the cache.
@@ -13,7 +13,7 @@ export async function authoriseSupportToken({
     throw new Error(`Token store unreachable for ${authorizationToken}`);
   }
 
-  const grant = TOKEN_GRANTS[authorizationToken];
+  const grant = findGrant(authorizationToken);
   if (!grant) {
     logger.info({ message: 'Token refused', token: authorizationToken });
     return Denied({ ttlOverride: 0 });

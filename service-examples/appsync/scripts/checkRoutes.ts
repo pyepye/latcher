@@ -19,7 +19,7 @@ import {
   resolverSteps,
 } from '../src/requests/steps.js';
 import { resolverMatcher } from '../src/resolverMatcher.js';
-import { TOKEN_GRANTS } from '../src/utils/constants.js';
+import { findGrant } from '../src/utils/constants.js';
 
 const ACCOUNT = '123456789012';
 const REGION = 'eu-west-2';
@@ -40,7 +40,7 @@ type ResolverEventShape = Pick<
 // The delivered event, copied field for field. A Lambda authorizer puts its `resolverContext` under
 // `identity`, and nothing else about the caller reaches the resolver.
 function buildResolverEvent(step: ResolverEventShape): AppSyncResolverEvent<Record<string, unknown>> {
-  const grant = step.token ? TOKEN_GRANTS[step.token] : undefined;
+  const grant = step.token ? findGrant(step.token) : undefined;
   const selectionSetList = step.selectionSetList ?? [];
 
   return {

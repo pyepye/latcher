@@ -106,6 +106,14 @@ export const resolverSteps: ResolverStep[] = [
     expected: { resultIncludes: ['"id":"t-1"', '"id":"t-2"'], resultExcludes: '"id":"t-3"' },
   },
   {
+    name: 'customer lists tickets without the private note',
+    token: CUSTOMER_TOKEN,
+    parentTypeName: 'Query',
+    fieldName: 'listTickets',
+    selectionSetList: ['id', 'internalNote'],
+    expected: { resultIncludes: ['"id":"t-1"', '"internalNote":null'], resultExcludes: 'Awaiting finance' },
+  },
+  {
     name: 'queues list through the same route',
     token: AGENT_TOKEN,
     parentTypeName: 'Query',
@@ -275,6 +283,12 @@ export const eventsAuthorizerSteps: EventsAuthorizerStep[] = [
     expected: { resultIs: '{"isAuthorized":false,"ttlOverride":0}' },
   },
   {
+    name: 'an inherited object key may not connect',
+    token: 'constructor',
+    operation: 'EVENT_CONNECT',
+    expected: { resultIs: '{"isAuthorized":false,"ttlOverride":0}' },
+  },
+  {
     name: 'an agent may publish ticket activity',
     token: AGENT_TOKEN,
     operation: 'EVENT_PUBLISH',
@@ -326,6 +340,16 @@ export const authorizerSteps: AuthorizerStep[] = [
   {
     name: 'revoked token is denied by the handler',
     token: REVOKED_TOKEN,
+    expected: { resultIs: '{"isAuthorized":false,"ttlOverride":0}' },
+  },
+  {
+    name: 'an inherited object key is denied',
+    token: '__proto__',
+    expected: { resultIs: '{"isAuthorized":false,"ttlOverride":0}' },
+  },
+  {
+    name: 'another inherited object key is denied',
+    token: 'toString',
     expected: { resultIs: '{"isAuthorized":false,"ttlOverride":0}' },
   },
   {

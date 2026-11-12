@@ -6,11 +6,11 @@ import type {
 import { EventsAuthorized, EventsDenied } from '@latcher/appsync';
 import { logger } from '@latcher/base';
 
-import { AGENT_ROLE, TOKEN_GRANTS } from '../utils/constants.js';
+import { AGENT_ROLE, findGrant } from '../utils/constants.js';
 
 // A connect names no channel, so the token is all there is to decide on.
 export function isKnownToken({ event }: AppSyncEventsAuthorizerFilterInput): boolean {
-  return event.authorizationToken in TOKEN_GRANTS;
+  return findGrant(event.authorizationToken) !== undefined;
 }
 
 export async function admitActivityConnection({ authorizationToken }: AppSyncEventsAuthorizerConnectRequest) {
@@ -31,7 +31,7 @@ export async function authoriseTicketActivity({
   authorizationToken,
   channelPath,
 }: AppSyncEventsAuthorizerChannelRequest) {
-  const grant = TOKEN_GRANTS[authorizationToken];
+  const grant = findGrant(authorizationToken);
 
   if (grant?.role !== AGENT_ROLE) {
     logger.info({ message: 'Ticket publish refused', token: authorizationToken, channelPath });

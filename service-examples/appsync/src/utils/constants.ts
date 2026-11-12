@@ -44,7 +44,11 @@ interface TokenGrant {
 
 // AppSync copies `resolverContext` onto `identity` for every resolver the request reaches, and only
 // takes string values, so the role the custom filters read is a string.
-export const TOKEN_GRANTS: Record<string, TokenGrant> = {
+const TOKEN_GRANTS: Record<string, TokenGrant> = {
   [AGENT_TOKEN]: { role: AGENT_ROLE, actorId: 'ag-7' },
   [CUSTOMER_TOKEN]: { role: CUSTOMER_ROLE, actorId: 'cu-3', deniedFields: ['Query.listQueues'] },
 };
+
+export function findGrant(token: string): TokenGrant | undefined {
+  return Object.hasOwn(TOKEN_GRANTS, token) ? TOKEN_GRANTS[token] : undefined;
+}
