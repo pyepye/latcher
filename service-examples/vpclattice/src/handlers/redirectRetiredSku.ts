@@ -1,7 +1,7 @@
 import { logger } from '@latcher/base';
 import { defineRoute, NotFound, PermanentRedirect, TemporaryRedirect } from '@latcher/vpclattice';
 
-import { SKUS_UNDER_REVIEW, SUCCESSOR_SKUS } from '../utils/inventory.js';
+import { findOwn, SKUS_UNDER_REVIEW, SUCCESSOR_SKUS } from '../utils/inventory.js';
 
 // A retired SKU with a successor moves for good, so it answers 308. One still under review may
 // come back, so it answers 307 and points at the review queue.
@@ -9,7 +9,7 @@ export const redirectRetiredSku = defineRoute({
   filters: { method: 'GET', path: '/stock/retired/:sku' },
 }).handle(async (request) => {
   const { sku } = request.path;
-  const successor = SUCCESSOR_SKUS[sku];
+  const successor = findOwn(SUCCESSOR_SKUS, sku);
 
   if (successor) {
     logger.info({ message: 'Retired SKU redirected', sku, successor });

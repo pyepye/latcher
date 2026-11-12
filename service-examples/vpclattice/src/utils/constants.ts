@@ -22,3 +22,7 @@ export const WAREHOUSE_FLOOR_CHANNEL = 'warehouse-floor';
 export const ALLOWED_ORIGIN_SUFFIX = '.warehouse.internal';
 
 export const STOCK_VERSION_HEADER = 'x-stock-version';
+
+export const CORS_ALLOWED_HEADERS = ['content-type', CHANNEL_HEADER, DEPOT_HEADER];
+export const PREFLIGHT_MAX_AGE_SECONDS = 600;
+export const STOCK_ALLOWED_METHODS = 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS';

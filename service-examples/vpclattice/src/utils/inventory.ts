@@ -12,6 +12,11 @@ interface StockMovement {
   reason: string;
 }
 
+export function findOwn<Value>(table: Readonly<Record<string, Value>>, key: string): Value | undefined {
+  if (!Object.hasOwn(table, key)) return undefined;
+  return table[key];
+}
+
 export const STOCK: Record<string, StockItem> = {
   'brk-9': { sku: 'brk-9', description: 'Steel bracket, 90mm', quantity: 120, depot: 'leeds' },
   'clp-3': { sku: 'clp-3', description: 'Pipe clip, 32mm', quantity: 0, depot: 'hull' },

@@ -2,7 +2,7 @@ import { logger } from '@latcher/base';
 import { defineRoute, NotFound, Ok } from '@latcher/vpclattice';
 
 import { CHANNEL_HEADER, WAREHOUSE_FLOOR_CHANNEL } from '../utils/constants.js';
-import { STOCK } from '../utils/inventory.js';
+import { findOwn, STOCK } from '../utils/inventory.js';
 import { StockAdjustmentSchema } from '../utils/schemas.js';
 
 // The custom filter reads a header, which no other filter key on this matcher can see. It is
@@ -15,7 +15,7 @@ export const adjustStockOnFloor = defineRoute({
   },
   bodySchema: StockAdjustmentSchema,
 }).handle(async (request) => {
-  const item = STOCK[request.path.sku];
+  const item = findOwn(STOCK, request.path.sku);
   if (!item) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 
   logger.info({

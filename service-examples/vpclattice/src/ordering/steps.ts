@@ -1,13 +1,16 @@
 import {
   ALLOWED_ORIGIN_SUFFIX,
   CHANNEL_HEADER,
+  CORS_ALLOWED_HEADERS,
   DEPOT_HEADER,
+  PREFLIGHT_MAX_AGE_SECONDS,
+  STOCK_ALLOWED_METHODS,
   STOCK_VERSION_HEADER,
   STOCKTAKE_FROZEN,
   STOCKTAKE_HEADER,
   WAREHOUSE_FLOOR_CHANNEL,
 } from '../utils/constants.js';
-import { SHELF_LABEL_PNG } from '../utils/inventory.js';
+import { findOwn, SHELF_LABEL_PNG } from '../utils/inventory.js';
 import type { RequestInput } from './latticeRequest.js';
 
 export type PayloadVersion = '1.0' | '2.0';
@@ -67,6 +70,31 @@ export function buildSteps(version: PayloadVersion): Step[] {
       name: 'read a stock item that is not stocked',
       request: { method: 'GET', path: '/stock/zzz-0' },
       expected: { status: 404, bodyIncludes: 'is not stocked' },
+    },
+    {
+      name: 'read a stock item named after an inherited property',
+      request: { method: 'GET', path: '/stock/__proto__' },
+      expected: { status: 404, bodyIncludes: 'is not stocked' },
+    },
+    {
+      name: 'discard a stock item named after an inherited property',
+      request: { method: 'DELETE', path: '/stock/constructor' },
+      expected: { status: 404, bodyIncludes: 'is not stocked' },
+    },
+    {
+      name: 'follow a retired SKU named after an inherited property',
+      request: { method: 'GET', path: '/stock/retired/toString' },
+      expected: { status: 404, bodyIncludes: 'has not been retired' },
+    },
+    {
+      name: 'read a stock movement named after an inherited property',
+      request: { method: 'GET', path: '/stock/brk-9/movements/constructor' },
+      expected: { status: 404, bodyIncludes: 'does not exist' },
+    },
+    {
+      name: 'list the SKUs of a supplier named after an inherited property',
+      request: { method: 'GET', path: '/suppliers/constructor/skus' },
+      expected: { status: 404, bodyIncludes: 'is not known' },
     },
     {
       name: 'read a stock item with an uncoercible page',
@@ -217,7 +245,7 @@ export function buildSteps(version: PayloadVersion): Step[] {
       request: { method: 'GET', path: '/stock/brk-9/label' },
       expected: {
         status: 200,
-        bodyBase64: SHELF_LABEL_PNG['brk-9']?.toString('base64'),
+        bodyBase64: findOwn(SHELF_LABEL_PNG, 'brk-9')?.toString('base64'),
         headers: { 'content-type': 'image/png' },
       },
     },
@@ -286,7 +314,7 @@ export function buildSteps(version: PayloadVersion): Step[] {
         headers: {
           'access-control-allow-origin': ALLOWED_ORIGIN,
           'access-control-allow-methods': 'GET, OPTIONS',
-          'access-control-allow-headers': `content-type, ${CHANNEL_HEADER}, ${DEPOT_HEADER}`,
+          'access-control-allow-headers': CORS_ALLOWED_HEADERS.join(', '),
           'access-control-max-age': '600',
         },
       },
@@ -301,9 +329,11 @@ export function buildSteps(version: PayloadVersion): Step[] {
       expected: {
         status: 204,
         headers: {
-          allow: 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS',
+          allow: STOCK_ALLOWED_METHODS,
           'access-control-allow-origin': ALLOWED_ORIGIN,
-          'access-control-allow-methods': null,
+          'access-control-allow-methods': STOCK_ALLOWED_METHODS,
+          'access-control-allow-headers': CORS_ALLOWED_HEADERS.join(', '),
+          'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
         },
       },
     },

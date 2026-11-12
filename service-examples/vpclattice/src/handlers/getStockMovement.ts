@@ -1,13 +1,13 @@
 import { logger } from '@latcher/base';
 import { defineRoute, NotFound, Ok } from '@latcher/vpclattice';
 
-import { MOVEMENTS } from '../utils/inventory.js';
+import { findOwn, MOVEMENTS } from '../utils/inventory.js';
 
 // Two path params in one pattern, both typed from the pattern and both handed to the handler.
 export const getStockMovement = defineRoute({
   filters: { method: 'GET', path: '/stock/:sku/movements/:movementId' },
 }).handle(async (request) => {
-  const movement = MOVEMENTS[request.path.movementId];
+  const movement = findOwn(MOVEMENTS, request.path.movementId);
   if (!movement || movement.sku !== request.path.sku) {
     throw NotFound(`Movement ${request.path.movementId} does not exist for ${request.path.sku}`);
   }

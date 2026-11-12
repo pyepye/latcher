@@ -2,7 +2,7 @@ import { logger } from '@latcher/base';
 import { defineRoute, NotFound, Ok } from '@latcher/vpclattice';
 
 import { requireCallerPrincipal } from '../middleware/requireCallerPrincipal.js';
-import { SUPPLIER_SKUS } from '../utils/inventory.js';
+import { findOwn, SUPPLIER_SKUS } from '../utils/inventory.js';
 
 // The only route that needs a caller identity, so it is the only one an unsigned caller cannot
 // reach.
@@ -10,7 +10,7 @@ export const listSupplierSkus = defineRoute({
   filters: { method: 'GET', path: '/suppliers/:supplierId/skus' },
   middleware: [requireCallerPrincipal],
 }).handle(async (request) => {
-  const skus = SUPPLIER_SKUS[request.path.supplierId];
+  const skus = findOwn(SUPPLIER_SKUS, request.path.supplierId);
   if (!skus) throw NotFound(`Supplier ${request.path.supplierId} is not known`);
 
   logger.info({ message: 'Supplier SKUs listed', supplierId: request.path.supplierId, count: skus.length });

@@ -19,16 +19,19 @@ import { valueStockHolding } from './handlers/valueStockHolding.js';
 import { logRequest } from './middleware/logRequest.js';
 import { withStockContext } from './middleware/withStockContext.js';
 import { withStocktakeFreeze } from './middleware/withStocktakeFreeze.js';
-import { ALLOWED_ORIGIN_SUFFIX, CHANNEL_HEADER, DEPOT_HEADER, STOCK_VERSION_HEADER } from './utils/constants.js';
+import {
+  ALLOWED_ORIGIN_SUFFIX,
+  CORS_ALLOWED_HEADERS,
+  PREFLIGHT_MAX_AGE_SECONDS,
+  STOCK_VERSION_HEADER,
+} from './utils/constants.js';
 import { AvailableStockSchema, NewStockItemSchema, StockAdjustmentSchema } from './utils/schemas.js';
-
-const PREFLIGHT_MAX_AGE_SECONDS = 600;
 
 export const inventoryMatcher = createVPCLatticeMatcher({
   middleware: [logRequest],
   cors: {
     origin: (origin) => (origin.endsWith(ALLOWED_ORIGIN_SUFFIX) ? origin : undefined),
-    allowedHeaders: ['content-type', CHANNEL_HEADER, DEPOT_HEADER],
+    allowedHeaders: CORS_ALLOWED_HEADERS,
     exposedHeaders: [STOCK_VERSION_HEADER],
     credentials: true,
     maxAge: PREFLIGHT_MAX_AGE_SECONDS,

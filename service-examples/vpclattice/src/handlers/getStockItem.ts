@@ -2,7 +2,7 @@ import { logger } from '@latcher/base';
 import { defineRoute, NotFound, Ok, type VPCLatticeEvent } from '@latcher/vpclattice';
 
 import { DEPOT_HEADER, STOCK_VERSION_HEADER } from '../utils/constants.js';
-import { STOCK } from '../utils/inventory.js';
+import { findOwn, STOCK } from '../utils/inventory.js';
 import { StockQuerySchema } from '../utils/schemas.js';
 
 // The route the payload versions differ on. A caller scopes the read by repeating `depot`, and a
@@ -11,7 +11,7 @@ export const getStockItem = defineRoute({
   filters: { method: 'GET', path: '/stock/:sku' },
   querySchema: StockQuerySchema,
 }).handle(async (request) => {
-  const item = STOCK[request.path.sku];
+  const item = findOwn(STOCK, request.path.sku);
   if (!item) throw NotFound(`SKU ${request.path.sku} is not stocked`);
 
   const event = request.event as VPCLatticeEvent;
