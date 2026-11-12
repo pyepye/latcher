@@ -3,7 +3,7 @@ import { logger } from '@latcher/base';
 import type { ALBEvent } from 'aws-lambda';
 
 import { DESK_HEADER, RETURN_VERSION_HEADER } from '../utils/constants.js';
-import { RETURNS } from '../utils/returns.js';
+import { findOwn, RETURNS } from '../utils/returns.js';
 import { ReturnQuerySchema } from '../utils/schemas.js';
 
 // The route the two event forms differ on. A caller scopes the read by repeating `carrier` and
@@ -13,7 +13,7 @@ export const getReturn = defineRoute({
   filters: { method: 'GET', path: '/returns/:returnId' },
   querySchema: ReturnQuerySchema,
 }).handle(async (request) => {
-  const record = RETURNS[request.path.returnId];
+  const record = findOwn(RETURNS, request.path.returnId);
   if (!record) throw NotFound(`Return ${request.path.returnId} does not exist`);
 
   const carriers = request.multiValueQuery.carrier ?? [];

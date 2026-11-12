@@ -13,6 +13,11 @@ interface ReturnLine {
   units: number;
 }
 
+export function findOwn<Value>(table: Readonly<Record<string, Value>>, key: string): Value | undefined {
+  if (!Object.hasOwn(table, key)) return undefined;
+  return table[key];
+}
+
 export const RETURNS: Record<string, ReturnRecord> = {
   'ret-8801': { returnId: 'ret-8801', orderId: 'ord-1042', carrier: 'dpd', units: 3, state: 'open' },
   'ret-8802': { returnId: 'ret-8802', orderId: 'ord-1043', carrier: 'evri', units: 0, state: 'settled' },

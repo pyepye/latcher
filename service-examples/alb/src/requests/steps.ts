@@ -3,15 +3,18 @@ import { gzipSync } from 'node:zlib';
 import {
   ALLOWED_ORIGIN_SUFFIX,
   CHANNEL_HEADER,
+  CORS_ALLOWED_HEADERS,
   DESK_CLOSED,
   DESK_HEADER,
   DESK_ROLE_HEADER,
   DESK_STATE_HEADER,
+  PREFLIGHT_MAX_AGE_SECONDS,
+  RETURN_ALLOWED_METHODS,
   RETURN_VERSION_HEADER,
   RETURNS_DESK_CHANNEL,
   RETURNS_DESK_ROLE,
 } from '../utils/constants.js';
-import { RETURN_LABEL_PNG } from '../utils/returns.js';
+import { findOwn, RETURN_LABEL_PNG } from '../utils/returns.js';
 
 export type EventForm = 'single-value' | 'multi-value';
 
@@ -108,6 +111,26 @@ export function buildSteps(form: EventForm, targetGroupArn: string, origin: stri
       expected: { status: 404, bodyIncludes: 'does not exist' },
     },
     {
+      name: 'read a return named after an inherited property',
+      request: { method: 'GET', path: '/returns/__proto__' },
+      expected: { status: 404, bodyIncludes: 'does not exist' },
+    },
+    {
+      name: 'read a return named after a constructor',
+      request: { method: 'GET', path: '/returns/constructor' },
+      expected: { status: 404, bodyIncludes: 'does not exist' },
+    },
+    {
+      name: 'follow a merged return named after an inherited property',
+      request: { method: 'GET', path: '/returns/merged/toString' },
+      expected: { status: 404, bodyIncludes: 'has not been merged' },
+    },
+    {
+      name: 'read a return line named after an inherited property',
+      request: { method: 'GET', path: '/returns/ret-8801/lines/constructor' },
+      expected: { status: 404, bodyIncludes: 'does not exist' },
+    },
+    {
       name: 'read a return with an uncoercible page',
       request: { method: 'GET', path: '/returns/ret-8801', query: { page: 'soon' } },
       expected: { status: 400, bodyIncludes: 'expected number' },
@@ -165,6 +188,25 @@ export function buildSteps(form: EventForm, targetGroupArn: string, origin: stri
       name: 'create a return with a body that is not JSON',
       request: { method: 'POST', path: '/returns', headers: JSON_HEADERS, body: 'ret-8803' },
       expected: { status: 422, bodyIncludes: 'expected object' },
+    },
+    {
+      name: 'list the returns of a carrier named after an inherited property',
+      request: {
+        method: 'GET',
+        path: '/carriers/constructor/returns',
+        headers: { [DESK_ROLE_HEADER]: RETURNS_DESK_ROLE },
+      },
+      expected: { status: 404, bodyIncludes: 'is not known' },
+    },
+    {
+      name: 'create a return named after an inherited property',
+      request: {
+        method: 'POST',
+        path: '/returns',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ returnId: 'toString', orderId: 'ord-1045', units: 1 }),
+      },
+      expected: { status: 201, bodyIncludes: '"returnId":"toString"' },
     },
     {
       name: 'create a return that already exists',
@@ -321,7 +363,7 @@ export function buildSteps(form: EventForm, targetGroupArn: string, origin: stri
       request: { method: 'GET', path: '/returns/ret-8801/label' },
       expected: {
         status: 200,
-        bodyBase64: RETURN_LABEL_PNG['ret-8801']?.toString('base64'),
+        bodyBase64: findOwn(RETURN_LABEL_PNG, 'ret-8801')?.toString('base64'),
         headers: { 'content-type': 'image/png' },
       },
     },
@@ -390,7 +432,7 @@ export function buildSteps(form: EventForm, targetGroupArn: string, origin: stri
         headers: {
           'access-control-allow-origin': ALLOWED_ORIGIN,
           'access-control-allow-methods': 'GET, OPTIONS',
-          'access-control-allow-headers': `content-type, ${CHANNEL_HEADER}, ${DESK_HEADER}`,
+          'access-control-allow-headers': CORS_ALLOWED_HEADERS.join(', '),
           'access-control-max-age': '600',
         },
       },
@@ -405,9 +447,11 @@ export function buildSteps(form: EventForm, targetGroupArn: string, origin: stri
       expected: {
         status: 204,
         headers: {
-          allow: 'GET, HEAD, PATCH, DELETE, OPTIONS',
+          allow: RETURN_ALLOWED_METHODS,
           'access-control-allow-origin': ALLOWED_ORIGIN,
-          'access-control-allow-methods': null,
+          'access-control-allow-methods': RETURN_ALLOWED_METHODS,
+          'access-control-allow-headers': CORS_ALLOWED_HEADERS.join(', '),
+          'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
         },
       },
     },

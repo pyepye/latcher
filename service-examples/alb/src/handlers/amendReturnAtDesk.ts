@@ -2,7 +2,7 @@ import { defineRoute, NotFound, Ok } from '@latcher/alb';
 import { logger } from '@latcher/base';
 
 import { CHANNEL_HEADER, RETURNS_DESK_CHANNEL } from '../utils/constants.js';
-import { RETURNS } from '../utils/returns.js';
+import { findOwn, RETURNS } from '../utils/returns.js';
 import { ReturnAmendmentSchema } from '../utils/schemas.js';
 
 // The custom filter reads a header, which no other filter key on this matcher can see. It is
@@ -15,7 +15,7 @@ export const amendReturnAtDesk = defineRoute({
   },
   bodySchema: ReturnAmendmentSchema,
 }).handle(async (request) => {
-  const record = RETURNS[request.path.returnId];
+  const record = findOwn(RETURNS, request.path.returnId);
   if (!record) throw NotFound(`Return ${request.path.returnId} does not exist`);
 
   logger.info({

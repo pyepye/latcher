@@ -24,16 +24,19 @@ import { withdrawReturn } from './handlers/withdrawReturn.js';
 import { logRequest } from './middleware/logRequest.js';
 import { withDeskClosure } from './middleware/withDeskClosure.js';
 import { withReturnContext } from './middleware/withReturnContext.js';
-import { ALLOWED_ORIGIN_SUFFIX, CHANNEL_HEADER, DESK_HEADER, RETURN_VERSION_HEADER } from './utils/constants.js';
+import {
+  ALLOWED_ORIGIN_SUFFIX,
+  CORS_ALLOWED_HEADERS,
+  PREFLIGHT_MAX_AGE_SECONDS,
+  RETURN_VERSION_HEADER,
+} from './utils/constants.js';
 import { NewReturnSchema, OpenReturnsSchema, ReturnAmendmentSchema } from './utils/schemas.js';
-
-const PREFLIGHT_MAX_AGE_SECONDS = 600;
 
 export const returnsMatcher = createALBMatcher({
   middleware: [logRequest],
   cors: {
     origin: (origin) => (origin.endsWith(ALLOWED_ORIGIN_SUFFIX) ? origin : undefined),
-    allowedHeaders: ['content-type', CHANNEL_HEADER, DESK_HEADER],
+    allowedHeaders: CORS_ALLOWED_HEADERS,
     exposedHeaders: [RETURN_VERSION_HEADER],
     credentials: true,
     maxAge: PREFLIGHT_MAX_AGE_SECONDS,

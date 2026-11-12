@@ -23,3 +23,7 @@ export const RETURNS_DESK_CHANNEL = 'returns-desk';
 export const ALLOWED_ORIGIN_SUFFIX = '.returns.example';
 
 export const RETURN_VERSION_HEADER = 'x-return-version';
+
+export const CORS_ALLOWED_HEADERS = ['content-type', CHANNEL_HEADER, DESK_HEADER];
+export const PREFLIGHT_MAX_AGE_SECONDS = 600;
+export const RETURN_ALLOWED_METHODS = 'GET, HEAD, PATCH, DELETE, OPTIONS';

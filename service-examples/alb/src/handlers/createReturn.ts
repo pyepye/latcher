@@ -1,14 +1,14 @@
 import { Conflict, Created, type HTTPRequest, type HTTPResponse } from '@latcher/alb';
 import { logger } from '@latcher/base';
 
-import { RETURNS, type ReturnRecord } from '../utils/returns.js';
+import { findOwn, RETURNS, type ReturnRecord } from '../utils/returns.js';
 import type { TNewReturn } from '../utils/schemas.js';
 
 export async function createReturn(
   request: HTTPRequest<{ body: TNewReturn }>,
 ): Promise<HTTPResponse<{ body: ReturnRecord }>> {
   const { returnId, orderId, units } = request.body;
-  if (RETURNS[returnId]) throw Conflict(`Return ${returnId} already exists`);
+  if (findOwn(RETURNS, returnId)) throw Conflict(`Return ${returnId} already exists`);
 
   logger.info({ message: 'Return created', returnId, units });
 

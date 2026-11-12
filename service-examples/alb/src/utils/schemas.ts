@@ -39,8 +39,6 @@ export const ReturnsSummarySchema = z.object({
   settled: z.number().nonnegative(),
 });
 
-// Response on GET /reports/returns/queue. The handler returns a count this rejects, wrapped in a
-// response of its own, which is the shape the matcher leaves unvalidated.
 export const ReturnQueueSchema = z.object({
   currency: z.literal('GBP'),
   queued: z.number().nonnegative(),

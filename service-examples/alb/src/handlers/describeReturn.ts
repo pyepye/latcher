@@ -2,6 +2,8 @@ import type { HTTPRequest, HTTPResponse } from '@latcher/alb';
 import { HTTP_STATUS_CODES } from '@latcher/alb';
 import { logger } from '@latcher/base';
 
+import { CORS_ALLOWED_HEADERS, PREFLIGHT_MAX_AGE_SECONDS, RETURN_ALLOWED_METHODS } from '../utils/constants.js';
+
 // A registered OPTIONS route wins over the automatic CORS preflight for this path. The CORS
 // headers are still added on top of whatever it returns.
 export async function describeReturn(
@@ -12,6 +14,11 @@ export async function describeReturn(
   return {
     statusCode: HTTP_STATUS_CODES.NO_CONTENT,
     body: undefined,
-    headers: { Allow: 'GET, HEAD, PATCH, DELETE, OPTIONS' },
+    headers: {
+      Allow: RETURN_ALLOWED_METHODS,
+      'Access-Control-Allow-Methods': RETURN_ALLOWED_METHODS,
+      'Access-Control-Allow-Headers': CORS_ALLOWED_HEADERS.join(', '),
+      'Access-Control-Max-Age': String(PREFLIGHT_MAX_AGE_SECONDS),
+    },
   };
 }

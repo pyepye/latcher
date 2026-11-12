@@ -2,14 +2,14 @@ import { defineRoute, NotFound, Ok } from '@latcher/alb';
 import { logger } from '@latcher/base';
 
 import { requireDeskRole } from '../middleware/requireDeskRole.js';
-import { CARRIER_RETURNS } from '../utils/returns.js';
+import { CARRIER_RETURNS, findOwn } from '../utils/returns.js';
 
 // The only route that needs a desk role, so it is the only one an ordinary caller cannot reach.
 export const listCarrierReturns = defineRoute({
   filters: { method: 'GET', path: '/carriers/:carrierId/returns' },
   middleware: [requireDeskRole],
 }).handle(async (request) => {
-  const returnIds = CARRIER_RETURNS[request.path.carrierId];
+  const returnIds = findOwn(CARRIER_RETURNS, request.path.carrierId);
   if (!returnIds) throw NotFound(`Carrier ${request.path.carrierId} is not known`);
 
   logger.info({ message: 'Carrier returns listed', carrierId: request.path.carrierId, count: returnIds.length });
