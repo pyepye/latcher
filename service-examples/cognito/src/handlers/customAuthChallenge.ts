@@ -1,6 +1,7 @@
 import { logger } from '@latcher/base';
 import { defineRoute } from '@latcher/cognito';
 
+import { isWithdrawn } from '../utils/applicants.js';
 import { CHALLENGE_ANSWER } from '../utils/constants.js';
 
 const CUSTOM_CHALLENGE = 'CUSTOM_CHALLENGE';
@@ -13,7 +14,12 @@ export const defineApplicantChallenge = defineRoute({
   const attempts = event.request.session;
   const lastAttempt = attempts.at(-1);
 
-  if (attempts.length === 0) {
+  const withdrawn = isWithdrawn(event.request.userAttributes);
+
+  if (withdrawn) {
+    event.response.issueTokens = false;
+    event.response.failAuthentication = true;
+  } else if (attempts.length === 0) {
     event.response.challengeName = CUSTOM_CHALLENGE;
     event.response.issueTokens = false;
     event.response.failAuthentication = false;

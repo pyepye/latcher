@@ -8,7 +8,7 @@ import {
   verifyApplicantChallenge,
 } from './handlers/customAuthChallenge.js';
 import { deliverStaffCode } from './handlers/customEmailSender.js';
-import { logDefaultMessage, writeResetEmail } from './handlers/messages.js';
+import { logDefaultMessage, logResetMessage } from './handlers/messages.js';
 import {
   autoConfirmSeniorStaff,
   holdStaffSignUp,
@@ -47,6 +47,6 @@ cognitoMatcher
   .createAuthChallengeAuthentication(createApplicantChallenge)
   .verifyAuthChallengeResponseAuthentication(verifyApplicantChallenge)
   .userMigration({ handler: migrateLegacyApplicant })
-  .customMessageForgotPassword(writeResetEmail)
+  .customMessageForgotPassword(logResetMessage)
   .customMessage({ handler: logDefaultMessage })
   .customEmailSender({ handler: deliverStaffCode });

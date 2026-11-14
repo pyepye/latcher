@@ -3,15 +3,10 @@ import type { CustomMessageRequest } from '@latcher/cognito';
 import { defineRoute } from '@latcher/cognito';
 import type { CustomMessageTriggerEvent } from 'aws-lambda';
 
-// codeParameter is the placeholder {####}, not the code itself. Cognito swaps the real code in after
-// the handler returns, so the message has to keep the placeholder.
-export const writeResetEmail = defineRoute({
+export const logResetMessage = defineRoute({
   filters: { triggerSource: 'CustomMessage_ForgotPassword' },
 }).handle(async ({ event }) => {
-  event.response.emailSubject = 'Reset your applicant portal password';
-  event.response.emailMessage = `Use ${event.request.codeParameter} to set a new password.`;
-
-  logger.info({ message: 'Reset email written', userName: event.userName });
+  logger.info({ message: 'Reset message left in place', userName: event.userName });
 
   return event;
 });

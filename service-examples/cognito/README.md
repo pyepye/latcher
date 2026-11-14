@@ -175,7 +175,7 @@ The applicant pool produces:
   `answerCorrect: false` then `failAuthentication: true`, and the caller a `NotAuthorizedException`.
 - `Legacy applicant migrated` twice, once for a sign-in and once for a password reset. The sign-in
   returns tokens for a user who never signed up.
-- `Reset email written` once, for the migrated user's reset code. That is the one message source the
+- `Reset message left in place` once, for the migrated user's reset code. That is the one message source the
   single source route takes ahead of the family route.
 - `Cognito default message left in place` seven times across six sources: two sign-ups, a resent code,
   an email verification, an email change and two admin invitations.
@@ -228,7 +228,7 @@ more specific ones turn down.
 | `createApplicantChallenge` | `CreateAuthChallenge_Authentication` | The trigger source alone |
 | `verifyApplicantChallenge` | `VerifyAuthChallengeResponse_Authentication` | The trigger source alone |
 | `migrateLegacyApplicant` | Both `UserMigration_*` | The family method |
-| `writeResetEmail` | `CustomMessage_ForgotPassword` | The trigger source alone |
+| `logResetMessage` | `CustomMessage_ForgotPassword` | The trigger source alone |
 | `logDefaultMessage` | The other six `CustomMessage_*` | The family method |
 | `deliverStaffCode` | The eight `CustomEmailSender_*` | The family method |
 

@@ -1,14 +1,14 @@
 import { logger } from '@latcher/base';
 import { defineRoute } from '@latcher/cognito';
 
-const WITHDRAWN_PROGRAMME = 'msc-withdrawn';
+import { isWithdrawn } from '../utils/applicants.js';
 
 // A withdrawn applicant keeps their account but cannot sign in. Throwing here stops Cognito before it
 // checks the password.
 export const blockWithdrawnApplicant = defineRoute({
   filters: { triggerSource: 'PreAuthentication_Authentication' },
 }).handle(async ({ event, userAttributes }) => {
-  if (userAttributes['custom:programme'] === WITHDRAWN_PROGRAMME) {
+  if (isWithdrawn(userAttributes)) {
     throw new Error(`Applicant ${event.userName} has withdrawn`);
   }
 
