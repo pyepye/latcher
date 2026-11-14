@@ -16,6 +16,7 @@ import {
   RECONCILE_STEP,
   RELEASE_BUNDLE_KEY,
   ROLLBACK_STEP,
+  SOURCE_ACTION_NAME,
   VERIFY_STEP,
 } from '../src/config.js';
 
@@ -94,10 +95,9 @@ export class AppStack extends Stack {
     const releaseBundle = new Artifact('ReleaseBundle');
     const verificationReport = new Artifact('VerificationReport');
 
-    // S3Trigger.NONE means the only thing that starts a run is the release script. An upload on its
-    // own starts nothing, so one run never races another.
+    // S3Trigger.NONE means the only thing that starts a run is the release script.
     const fetchReleaseBundle = new S3SourceAction({
-      actionName: 'FetchReleaseBundle',
+      actionName: SOURCE_ACTION_NAME,
       bucket: releaseBucket,
       bucketKey: RELEASE_BUNDLE_KEY,
       trigger: S3Trigger.NONE,

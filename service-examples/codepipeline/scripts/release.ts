@@ -1,7 +1,7 @@
-import { CodePipelineClient, StartPipelineExecutionCommand } from '@aws-sdk/client-codepipeline';
+import { CodePipelineClient, SourceRevisionType, StartPipelineExecutionCommand } from '@aws-sdk/client-codepipeline';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
-import { PIPELINE_NAME, RELEASE_BUNDLE_KEY } from '../src/config.js';
+import { PIPELINE_NAME, RELEASE_BUNDLE_KEY, SOURCE_ACTION_NAME } from '../src/config.js';
 import { zipSingleFile } from '../src/utils/zip.js';
 
 // The bucket name comes from the CDK outputs. Pass it as an arg or set the env var.
@@ -23,7 +23,7 @@ const codePipelineClient = new CodePipelineClient({ region });
 
 const manifest = JSON.stringify({ service: 'checkout-service', builtAt: new Date().toISOString() });
 
-await s3Client.send(
+const { VersionId: versionId } = await s3Client.send(
   new PutObjectCommand({
     Bucket: bucket,
     Key: RELEASE_BUNDLE_KEY,
@@ -32,8 +32,21 @@ await s3Client.send(
   }),
 );
 
+if (!versionId) {
+  throw new Error(`Bucket ${bucket} returned no VersionId. Enable versioning on it.`);
+}
+
 const { pipelineExecutionId } = await codePipelineClient.send(
-  new StartPipelineExecutionCommand({ name: PIPELINE_NAME }),
+  new StartPipelineExecutionCommand({
+    name: PIPELINE_NAME,
+    sourceRevisions: [
+      {
+        actionName: SOURCE_ACTION_NAME,
+        revisionType: SourceRevisionType.S3_OBJECT_VERSION_ID,
+        revisionValue: versionId,
+      },
+    ],
+  }),
 );
 
 console.log(`Uploaded ${RELEASE_BUNDLE_KEY} to ${bucket} and started execution ${pipelineExecutionId}.`);

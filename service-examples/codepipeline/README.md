@@ -103,8 +103,9 @@ pnpm -F @latcher/service-example-codepipeline run release <ReleaseBucketName>
 The script writes a fresh `release.zip` to the bucket and starts an execution. Each run overwrites
 the bundle and starts another execution, so a second run needs no teardown after the first.
 
-The source action reads the bucket only when an execution starts. An upload on its own starts
-nothing, so two runs cannot race each other.
+An upload on its own starts nothing. The script reads the `VersionId` of the object it uploaded and
+starts the execution with a source revision override for `FetchReleaseBundle`, so each execution
+reads the exact bundle version its own command uploaded, even when two runs overlap.
 
 The execution takes about three minutes. Each Lambda action costs roughly 30 seconds of CodePipeline
 polling whatever the handler does, and the canary action pays that three times.

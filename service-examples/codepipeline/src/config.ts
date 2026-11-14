@@ -16,3 +16,4 @@ export const SECOND_CANARY_TOKEN = 'canary-2';
 // The release script starts the pipeline by this name, so it needs no deploy output for it.
 export const PIPELINE_NAME = 'ler-example-codepipeline-release';
 export const RELEASE_BUNDLE_KEY = 'release.zip';
+export const SOURCE_ACTION_NAME = 'FetchReleaseBundle';
