@@ -2,6 +2,7 @@ import { createCognitoMatcher } from '@latcher/cognito';
 
 import { customMessageUpdateAttribute } from './cognito-handlers/customMessageUpdateAttribute.js';
 import { keepDefaultMessage } from './cognito-handlers/keepDefaultMessage.js';
+import { keepPostConfirmation } from './cognito-handlers/keepPostConfirmation.js';
 import { postConfirmation } from './cognito-handlers/postConfirmation.js';
 
 export const cognitoMatcher = createCognitoMatcher();
@@ -10,5 +11,6 @@ export const cognitoMatcher = createCognitoMatcher();
 // with no route of their own, and the matcher ranks it behind customMessageUpdateUserAttribute.
 cognitoMatcher
   .postConfirmationConfirmSignUp({ handler: postConfirmation })
+  .postConfirmationConfirmForgotPassword({ handler: keepPostConfirmation })
   .customMessageUpdateUserAttribute({ handler: customMessageUpdateAttribute })
   .customMessage({ handler: keepDefaultMessage });
