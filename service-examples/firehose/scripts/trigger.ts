@@ -123,17 +123,55 @@ const auditRecords: { partitionKey: string; payload: unknown }[] = [
 // Not JSON, so the matcher hands AuditEventSchema a raw string and the record fails.
 const malformedAuditRecord = { partitionKey: 'gamma', payload: `audit ${runId} policyChanged tenant=gamma` };
 
+interface RecordResult {
+  ErrorCode?: string;
+  ErrorMessage?: string;
+}
+
+const RECORD_PREVIEW_LENGTH = 100;
+
+function throwOnRejectedRecords({
+  operation,
+  failedCount,
+  results,
+  records,
+}: {
+  operation: string;
+  failedCount: number | undefined;
+  results: RecordResult[] | undefined;
+  records: unknown[];
+}): void {
+  if (!failedCount) return;
+
+  const lines: string[] = [];
+
+  for (const [position, result] of (results ?? []).entries()) {
+    if (!result.ErrorCode) continue;
+    const preview = JSON.stringify(records[position]).slice(0, RECORD_PREVIEW_LENGTH);
+    lines.push(`  record ${position} ${result.ErrorCode}: ${result.ErrorMessage ?? 'no message'} (${preview})`);
+  }
+
+  throw new Error(`${operation} rejected ${failedCount} of ${records.length} records:\n${lines.join('\n')}`);
+}
+
 async function putClickstreamBatch(records: Record<string, unknown>[]): Promise<void> {
-  await firehoseClient.send(
+  const response = await firehoseClient.send(
     new PutRecordBatchCommand({
       DeliveryStreamName: clickstreamName,
       Records: records.map((record) => ({ Data: Buffer.from(JSON.stringify(record)) })),
     }),
   );
+
+  throwOnRejectedRecords({
+    operation: 'Firehose PutRecordBatch',
+    failedCount: response.FailedPutCount,
+    results: response.RequestResponses,
+    records,
+  });
 }
 
 async function putAuditEvents(records: { partitionKey: string; payload: unknown }[]): Promise<void> {
-  await kinesisClient.send(
+  const response = await kinesisClient.send(
     new PutRecordsCommand({
       StreamName: audit.streamName,
       Records: records.map(({ partitionKey, payload }) => ({
@@ -142,6 +180,13 @@ async function putAuditEvents(records: { partitionKey: string; payload: unknown 
       })),
     }),
   );
+
+  throwOnRejectedRecords({
+    operation: 'Kinesis PutRecords',
+    failedCount: response.FailedRecordCount,
+    results: response.Records,
+    records,
+  });
 }
 
 // Firehose buffers for a minute before it calls the worker, so the run is paced by what the worker has
