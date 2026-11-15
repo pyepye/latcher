@@ -33,8 +33,10 @@ fulfilment            one mapping per collection, one failure each
 ```
 
 A DocumentDB source has no dead letter destination and no partial batch responses. A change that
-throws takes its whole batch with it, and the batch is attempted six times before the stream moves
-past it. The first failure in a batch therefore blocks every change behind it.
+throws takes its whole batch with it. Lambda retries that batch until it succeeds, and a DocumentDB
+mapping has no `MaximumRetryAttempts` setting to stop it. The stream stays behind the failing batch
+until the change events expire. The first failure in a batch therefore blocks every change behind
+it.
 
 That is why each failing collection gets a mapping of its own. Give them one mapping between them
 and only the first failure is ever seen.
@@ -62,7 +64,7 @@ reads, every schema it validates and every way it can fail.
 | No route matched | A carrier webhook |
 | Handler failure | `capturePayment` throws after its middleware has run |
 | Schema failures | A missing `carrier`, a string `_id`, and a before image that never arrives |
-| Retried batch | Each failing batch is attempted six times before the stream moves on |
+| Retried batch | Each failing batch is retried until the change events expire |
 
 CDK injects the cluster ARN as an env var, and `src/config.ts` reads it. The `eventSourceArn` filters
 match against that value.
@@ -141,9 +143,10 @@ Each group is written in one go, so its mapping batches the group into a single 
 and a failure taking out the changes behind it only show up when several changes reach one
 invocation.
 
-Running it again works with no teardown. Every document gets a fresh id, and the run id keeps the
-stock level key from colliding. Every mapping picks the next run up, because a failing batch is
-dropped once its six attempts are spent.
+Run the seed once per deploy. The five failing batches are never dropped. Their mappings keep
+retrying them, and the cluster keeps the change events for 3600 seconds. After that Lambda disables
+those mappings, and a mapping that is disabled or still retrying does not read a later seed run.
+To start again, tear the stack down and deploy it again (see [Tear down](#tear-down)).
 
 ## Checking the logs
 
@@ -215,7 +218,8 @@ The five fulfilment mappings each fail:
 Note: no change that failed validation has a `Handling change` line. The matcher validates before it
 runs middleware.
 
-Each of those five errors appears six times. The mapping replays the batch it could not finish, so
+Each of those five errors repeats for as long as the mapping retries the batch. The count depends on
+how long you wait, so it has no fixed value. The mapping replays the batch it could not finish, so
 `Price recorded` comes back on every attempt as well. A change that succeeded ahead of a failure is
 redelivered with it.
 
@@ -267,7 +271,8 @@ route, which is worse than not testing them.
 AWS_REGION=eu-west-2 pnpm -F @latcher/service-example-documentdb run destroy
 ```
 
-That destroys the stack and then force deletes the cluster secret. Destroying takes between eight
+That destroys the stack and then force deletes the cluster secret. Run `deploy` again afterwards to
+get a clean set of mappings for another seed run. Destroying takes between eight
 and twenty two minutes. A stack whose pollers have been reading takes the longer time, because their
 network interfaces hold up the subnets.
 
