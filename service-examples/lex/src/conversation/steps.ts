@@ -78,6 +78,13 @@ export const matcherSteps: MatcherStep[] = [
     expected: { resultIncludes: ['Your redelivery is booked for tomorrow.'] },
   },
   {
+    name: 'a Speech redelivery turn reaches bookRedelivery',
+    intentName: BOOK_REDELIVERY_INTENT,
+    invocationSource: 'FulfillmentCodeHook',
+    inputMode: 'Speech',
+    expected: { resultIncludes: ['Your redelivery is booked for tomorrow.'] },
+  },
+  {
     name: 'a priority account takes the same utterance to escalateToSupervisor',
     intentName: BOOK_REDELIVERY_INTENT,
     invocationSource: 'FulfillmentCodeHook',
