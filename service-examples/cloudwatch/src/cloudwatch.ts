@@ -12,9 +12,8 @@ export const cloudwatchMatcher = createCloudWatchLogsMatcher({
   middleware: [logDelivery],
 });
 
-// Order matters twice over. escalateCheckoutFailure has to beat indexCheckoutTraffic on a checkout
-// error delivery, and quarantineDeclinedPayment has to beat archivePaymentTraffic on a payments
-// delivery carrying a decline.
+// escalateCheckoutFailure and indexCheckoutTraffic filter on different fields, so specificity cannot
+// order them. Registration order decides which one takes a checkout error delivery.
 cloudwatchMatcher
   .route(escalateCheckoutFailure)
   .dataMessage({ filters: { logGroup: CHECKOUT_LOG_GROUP }, handler: indexCheckoutTraffic })
