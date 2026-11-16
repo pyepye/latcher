@@ -135,7 +135,8 @@ in JSON, so `--format json` pretty prints the fields.
 Note: the log group is `/aws/lambda/<stackName>-worker`, so the name changes if you deploy with a
 different `stackName`.
 
-One run produces 12 invocations across five batches. The batch with nothing wrong in it runs once.
+One run puts records in five groups. The group with nothing wrong in it runs once. Each failing record
+is delivered twice, so the number of invocations depends on how Lambda batches each group.
 
 There are 9 `Handling Kinesis record` lines. A record that matches no route, or fails its schema, never
 gets one. The matcher matches and validates before it runs middleware.

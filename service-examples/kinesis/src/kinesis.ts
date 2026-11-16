@@ -11,7 +11,6 @@ export const kinesisMatcher = createKinesisMatcher({
   middleware: [logRecord],
 });
 
-// Order matters twice. flagHighValueOrder's custom filter must win over processOrder's partition key,
-// and quarantineDevice's partition key must win over recordDeviceReading, which matches the whole
-// telemetry stream.
+// flagHighValueOrder filters on a custom function and processOrder on a partition key, so specificity
+// cannot order them. Registration order decides which one takes a high value customer order.
 kinesisMatcher.route(flagHighValueOrder).route(processOrder).route(quarantineDevice).route(recordDeviceReading);
