@@ -175,7 +175,6 @@ export class AppStack extends Stack {
       timeout: Duration.minutes(3),
       loggingFormat: LoggingFormat.JSON,
       logGroup: this.logGroup('DeclareQueuesLogGroup', declareQueuesName),
-      environment: { PAYMENT_BROKER_ENDPOINT: paymentBrokerEndpoint },
       bundling: sharedBundling,
     });
     paymentBrokerSecret.grantRead(declareQueuesFn);
@@ -187,7 +186,7 @@ export class AppStack extends Stack {
 
     const paymentQueues = new CustomResource(this, 'PaymentQueues', {
       serviceToken: queuesProvider.serviceToken,
-      properties: { queues: Object.values(PAYMENT_QUEUES).join(',') },
+      properties: { queues: Object.values(PAYMENT_QUEUES).join(','), endpoint: paymentBrokerEndpoint },
     });
     paymentQueues.node.addDependency(paymentBroker);
 

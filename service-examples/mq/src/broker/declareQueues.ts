@@ -20,9 +20,9 @@ export async function handler(event: CdkCustomResourceEvent): Promise<CdkCustomR
     return { PhysicalResourceId: PHYSICAL_ID };
   }
 
-  const endpoint = process.env.PAYMENT_BROKER_ENDPOINT;
-  if (!endpoint) {
-    throw new Error('PAYMENT_BROKER_ENDPOINT is not set, so there is no broker to declare queues on.');
+  const endpoint = event.ResourceProperties.endpoint;
+  if (typeof endpoint !== 'string' || endpoint.length === 0) {
+    throw new Error('The endpoint property is missing, so there is no broker to declare queues on.');
   }
 
   const { username, password } = await readBrokerCredentials(SECRET_NAMES.paymentBroker);
