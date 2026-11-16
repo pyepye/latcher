@@ -114,7 +114,8 @@ its own.
 The first group is eight writes in a row. They arrive as several invocations rather than one, grouped
 by partition key. Records sharing a key stay in the order they were written.
 
-Every key carries a fresh run id, so all 16 writes are inserts however many times you run the script.
+Each run starts with fresh order and customer keys. The deliberate overwrites and deletes give `MODIFY`
+and `REMOVE` records. The search index key is fixed, and the script deletes it at the end.
 
 The script takes its region and both table names from the ARNs, so it does not need `AWS_REGION` set.
 
@@ -135,8 +136,9 @@ pretty prints the fields.
 Note: the log group is `/aws/lambda/<stackName>-worker`, so the name changes if you deploy with a
 different `stackName`.
 
-Sixteen writes produce thirteen invocations: eight first attempts and five retries. The orders table
-splits across shards by partition key, so that count moves by one or two between runs.
+A run can look like this: sixteen writes, then thirteen invocations of eight first attempts and five
+retries. The orders table splits across shards by partition key, so the grouping and the count move by
+one or two between runs.
 
 There is one `Handling DynamoDB record` line per record that reaches a handler, so twelve in all. A
 record that matches no route, or fails a schema, never gets one. The matcher matches and validates

@@ -39,7 +39,7 @@ const client = new DynamoDBClient({ region: orders.region });
 // out, so every failure lands in a batch of its own and gets an error line of its own.
 const SHARD_CLEAR_MS = 20_000;
 
-// Fresh keys per run, so every write below is an INSERT however many times the script runs.
+// Order and customer keys are fresh per run. The search index key is fixed and deleted at the end.
 const runId = Date.now().toString(36);
 const orderPk = `ORDER#${runId}-1`;
 const strandedOrderPk = `ORDER#${runId}-2`;
