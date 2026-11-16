@@ -14,9 +14,6 @@ export const eventBridgeMatcher = createEventBridgeMatcher({
   middleware: [logEvent],
 });
 
-// Order matters twice here. flagHighValueOrder must win over processOrder for a large order, and
-// routeToLeedsWarehouse must win over dispatchShipment for Leeds stock, so both narrow routes are
-// registered ahead of the broad one they share a source and detail type with.
 eventBridgeMatcher
   .route(flagHighValueOrder)
   .route(processOrder)
