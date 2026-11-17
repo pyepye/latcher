@@ -1,4 +1,4 @@
-import { CloudWatchLogsClient, FilterLogEventsCommand } from '@aws-sdk/client-cloudwatch-logs';
+import { CloudWatchLogsClient, paginateFilterLogEvents } from '@aws-sdk/client-cloudwatch-logs';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { CreateJobCommand, DescribeJobCommand, S3ControlClient } from '@aws-sdk/client-s3-control';
 
@@ -42,12 +42,21 @@ async function wait(ms: number): Promise<void> {
 
 // A fixed wait would start before the job does. Waiting on what the worker logged does not.
 // Filtering on the job id keeps a previous run's line for the same key out of the answer.
+async function hasLoggedLockedKey(logGroupName: string, jobId: string, since: number): Promise<boolean> {
+  const pages = paginateFilterLogEvents(
+    { client: logsClient },
+    { logGroupName, startTime: since, filterPattern: `"${jobId}"` },
+  );
+  for await (const page of pages) {
+    if (page.events?.some((event) => event.message?.includes(LOCKED_KEY))) return true;
+  }
+  return false;
+}
+
 async function waitForFirstAttempt(logGroupName: string, jobId: string, since: number): Promise<void> {
   for (let attempt = 0; attempt < ATTEMPT_POLL_LIMIT; attempt++) {
-    const { events } = await logsClient.send(
-      new FilterLogEventsCommand({ logGroupName, startTime: since, filterPattern: `"${jobId}"` }),
-    );
-    if (events?.some((event) => event.message?.includes(LOCKED_KEY))) return;
+    const reachedLockedKey = await hasLoggedLockedKey(logGroupName, jobId, since);
+    if (reachedLockedKey) return;
     await wait(ATTEMPT_POLL_INTERVAL_MS);
   }
   throw new Error(`The batch job did not reach ${LOCKED_KEY} in time.`);
@@ -95,14 +104,17 @@ export async function runArchiveJob(outputs: StackOutputs): Promise<string> {
   // S3 Batch retries a TemporaryFailure every six minutes and never gives up on its own, so the
   // enrolment has to become archivable. Releasing the lock is what lets the job reach an end state.
   const logGroupName = `/aws/lambda/${outputs.workerFunctionArn.split(':').at(-1)}`;
-  await waitForFirstAttempt(logGroupName, JobId, startedAt);
-  await s3Client.send(
-    new PutObjectCommand({
-      Bucket: outputs.batchOpsBucket,
-      Key: LOCKED_KEY,
-      Body: JSON.stringify({ enrolmentId: '2001', status: 'ready' }),
-    }),
-  );
+  try {
+    await waitForFirstAttempt(logGroupName, JobId, startedAt);
+  } finally {
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: outputs.batchOpsBucket,
+        Key: LOCKED_KEY,
+        Body: JSON.stringify({ enrolmentId: '2001', status: 'ready' }),
+      }),
+    );
+  }
   console.log('Released the lock on enrolment 2001. Its retry lands about six minutes later.');
 
   for (let attempt = 0; attempt < JOB_POLL_LIMIT; attempt++) {

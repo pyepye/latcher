@@ -4,6 +4,7 @@ import {
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
   DeleteObjectTaggingCommand,
+  GetObjectAclCommand,
   PutObjectAclCommand,
   PutObjectCommand,
   PutObjectTaggingCommand,
@@ -89,7 +90,20 @@ await s3Client.send(
   }),
 );
 await s3Client.send(new DeleteObjectTaggingCommand({ Bucket: uploadsBucket, Key: 'documents/passport.pdf' }));
-await s3Client.send(new PutObjectAclCommand({ Bucket: uploadsBucket, Key: 'documents/passport.pdf', ACL: 'private' }));
+
+// The LogDelivery group is not public, so block public access allows this grant.
+const { Owner } = await s3Client.send(
+  new GetObjectAclCommand({ Bucket: uploadsBucket, Key: 'documents/passport.pdf' }),
+);
+if (!Owner?.ID) throw new Error('S3 returned no owner for documents/passport.pdf.');
+await s3Client.send(
+  new PutObjectAclCommand({
+    Bucket: uploadsBucket,
+    Key: 'documents/passport.pdf',
+    GrantFullControl: `id="${Owner.ID}"`,
+    GrantReadACP: 'uri="http://acs.amazonaws.com/groups/s3/LogDelivery"',
+  }),
+);
 
 // Naming a version deletes it for good. Leaving the version off writes a delete marker instead.
 await s3Client.send(
