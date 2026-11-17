@@ -131,9 +131,30 @@ const inventoryEntries: PublishBatchRequestEntry[] = [
   },
 ];
 
-await snsClient.send(new PublishBatchCommand({ TopicArn: ordersTopicArn, PublishBatchRequestEntries: orderEntries }));
-await snsClient.send(
-  new PublishBatchCommand({ TopicArn: inventoryTopicArn, PublishBatchRequestEntries: inventoryEntries }),
+async function publishBatch(
+  topicArn: string,
+  entries: PublishBatchRequestEntry[],
+): Promise<{ succeeded: number; failureLines: string[] }> {
+  const response = await snsClient.send(
+    new PublishBatchCommand({ TopicArn: topicArn, PublishBatchRequestEntries: entries }),
+  );
+
+  const failureLines = (response.Failed ?? []).map(
+    (failure) => `  ${failure.Id} ${failure.Code}: ${failure.Message ?? 'no message'}`,
+  );
+
+  return { succeeded: response.Successful?.length ?? 0, failureLines };
+}
+
+const orderResult = await publishBatch(ordersTopicArn, orderEntries);
+const inventoryResult = await publishBatch(inventoryTopicArn, inventoryEntries);
+
+console.log(
+  `Published ${orderResult.succeeded} of ${orderEntries.length} order messages and ${inventoryResult.succeeded} of ${inventoryEntries.length} inventory messages.`,
 );
 
-console.log(`Published ${orderEntries.length} order messages and ${inventoryEntries.length} inventory messages.`);
+const failureLines = [...orderResult.failureLines, ...inventoryResult.failureLines];
+
+if (failureLines.length > 0) {
+  throw new Error(`SNS PublishBatch rejected ${failureLines.length} messages:\n${failureLines.join('\n')}`);
+}
