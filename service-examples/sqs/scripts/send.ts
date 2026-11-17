@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   type MessageAttributeValue,
   SendMessageBatchCommand,
@@ -85,7 +87,35 @@ const priorityEntries: SendMessageBatchRequestEntry[] = [
   { Id: 'b-3', MessageGroupId: 'tenant-99', MessageBody: alert('tenant-99', 'b-3', 'Disk full', 'critical') },
 ];
 
-await sqsClient.send(new SendMessageBatchCommand({ QueueUrl: notificationsUrl, Entries: notificationEntries }));
-await sqsClient.send(new SendMessageBatchCommand({ QueueUrl: priorityUrl, Entries: priorityEntries }));
+const runId = randomUUID();
 
-console.log(`Sent ${notificationEntries.length} notifications and ${priorityEntries.length} priority alerts.`);
+const priorityEntriesWithDedup: SendMessageBatchRequestEntry[] = priorityEntries.map((entry) => ({
+  ...entry,
+  MessageDeduplicationId: `${runId}-${entry.Id}`,
+}));
+
+async function sendBatch(
+  queueUrl: string,
+  entries: SendMessageBatchRequestEntry[],
+): Promise<{ succeeded: number; failureLines: string[] }> {
+  const response = await sqsClient.send(new SendMessageBatchCommand({ QueueUrl: queueUrl, Entries: entries }));
+
+  const failureLines = (response.Failed ?? []).map(
+    (failure) => `  ${failure.Id} ${failure.Code}: ${failure.Message ?? 'no message'}`,
+  );
+
+  return { succeeded: response.Successful?.length ?? 0, failureLines };
+}
+
+const notificationResult = await sendBatch(notificationsUrl, notificationEntries);
+const priorityResult = await sendBatch(priorityUrl, priorityEntriesWithDedup);
+
+console.log(
+  `Sent ${notificationResult.succeeded} of ${notificationEntries.length} notifications and ${priorityResult.succeeded} of ${priorityEntries.length} priority alerts.`,
+);
+
+const failureLines = [...notificationResult.failureLines, ...priorityResult.failureLines];
+
+if (failureLines.length > 0) {
+  throw new Error(`SQS SendMessageBatch rejected ${failureLines.length} messages:\n${failureLines.join('\n')}`);
+}

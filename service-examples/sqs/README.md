@@ -87,6 +87,9 @@ pnpm -F @latcher/service-example-sqs send \
 That is one batch per queue: seven notifications and six priority alerts. Five notifications and one
 alert are meant to fail.
 
+Each run gives the FIFO messages fresh deduplication IDs, so you can run `send` again straight away
+and the queue delivers the new alerts.
+
 Each queue is sent as one batch on purpose. Partial batch failures and FIFO ordering only show up
 when several records reach one invocation.
 
