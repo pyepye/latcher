@@ -22,9 +22,10 @@ export const checkRotationAge = defineRoute({
     return;
   }
 
-  const ageDays = Math.floor((Date.now() - LastRotatedDate.getTime()) / MS_PER_DAY);
+  const ageMs = Date.now() - LastRotatedDate.getTime();
+  const ageDays = Math.floor(ageMs / MS_PER_DAY);
 
-  if (ageDays > ROTATION_MAX_AGE_DAYS) {
+  if (ageMs > ROTATION_MAX_AGE_DAYS * MS_PER_DAY) {
     logger.warn({ message: 'Secret rotation is overdue', secretId: SECRET_ARN, ageDays });
     await publishSecurityIssue(1);
     return;
