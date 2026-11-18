@@ -18,7 +18,6 @@ both listeners reach the same routes
 ├── GET     /stock/available                  listAvailableStock   literal beats the path param
 ├── GET     /stock/:sku                       getStockItem         querySchema, multi-value query
 ├── HEAD    /stock/:sku                       headStockItem        the matcher strips the body
-├── OPTIONS /stock/:sku                       describeStockItem    beats the automatic preflight
 ├── POST    /stock                            createStockItem      bodySchema
 ├── PUT     /stock/:sku                       replaceStockItem     two route middlewares, binary body
 ├── PATCH   /stock/:sku                       adjustStockOnFloor   custom filter on x-channel
@@ -53,17 +52,17 @@ supports and every failure path it has.
 | --- | --- |
 | Payload version 1.0 | The port 80 listener, normalised by `vpcLatticeV1Adapter` |
 | Payload version 2.0 | The port 8080 listener, normalised by `vpcLatticeV2Adapter` |
-| `method` filter | GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS |
+| `method` filter | GET, POST, PUT, PATCH, DELETE and HEAD |
 | `path` filter | Path params, two params in one path, and a literal outranking a param |
 | `custom` filter | `adjustStockOnFloor` reads a header the schemas never see |
 | `defineRoute` | Eight routes, including the one that takes a `custom` |
-| Convenience methods | `get`, `post`, `put`, `patch`, `delete`, `head` and `options`, one route each |
+| Convenience methods | `get`, `post`, `put`, `patch`, `delete` and `head`, one route each |
 | `querySchema` | `getStockItem` coerces `page` to a number |
 | `bodySchema` | `createStockItem`, `adjustStockLevel`, `adjustStockOnFloor` and `raiseReorder` |
 | `responseSchema` | `listAvailableStock` passes its own schema, `valueStockHolding` fails its own |
 | Matcher middleware | `logRequest` runs once per matched request |
 | Route middleware | `withStockContext` logs, `requireCallerPrincipal` throws, `withStocktakeFreeze` answers without calling `next` |
-| CORS | An origin function, credentials, exposed headers, an automatic preflight, and a registered `options()` route that wins |
+| CORS | An origin function, credentials, exposed headers, and an automatic preflight |
 | Multi-value query and headers | A repeated `depot` and a repeated `x-depot` on both listeners |
 | Query on the path | Lattice appends the query string to the path it sends, and the adapter takes it off |
 | HEAD responses | `headStockItem` builds a body and the matcher strips it |
@@ -171,13 +170,14 @@ so the names change if you deploy with a different `stackName`.
 reached a route. A full run has 52, half on each listener. Its `payloadVersion` field says which
 adapter normalised the event.
 
-Eight requests per listener reach the worker with no `Handling inventory request` line:
+Nine requests per listener reach the worker with no `Handling inventory request` line:
 
 - Four fail a schema. The matcher validates the query and the body before it builds the middleware
   chain, and a request that fails either one gets no further.
 - Three match no route, and are answered 404 before any middleware runs. One is
   `/reports/valuationXcsv`, which only matches if the dot in the CSV route is not escaped.
-- One is the automatic preflight for `/reports/valuation`, which the matcher answers itself.
+- Two are the automatic preflights for `/reports/valuation` and `/stock/brk-9`, which the matcher
+  answers itself.
 
 The rest of the log is one line per handler:
 
@@ -215,7 +215,6 @@ The rest of the log is one line per handler:
 - `Stock movement read` proves both path params reach the handler.
 - `Stock item checked` is the HEAD route. It builds the same response as the GET route and the
   matcher strips the body.
-- `Stock item options described` is the registered `options()` route answering a preflight itself.
 - `Retired SKU redirected` and `SKU under review redirected` are the two redirects.
 - `Stock item created` and `Stock item discarded` are the create and the delete.
 - `Stock holding valued` is followed by an error. The total the handler returned is negative and

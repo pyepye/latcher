@@ -4,7 +4,6 @@ import {
   CORS_ALLOWED_HEADERS,
   DEPOT_HEADER,
   PREFLIGHT_MAX_AGE_SECONDS,
-  STOCK_ALLOWED_METHODS,
   STOCK_VERSION_HEADER,
   STOCKTAKE_FROZEN,
   STOCKTAKE_HEADER,
@@ -320,18 +319,18 @@ export function buildSteps(version: PayloadVersion): Step[] {
       },
     },
     {
-      name: 'preflight a path with its own OPTIONS route',
+      name: 'preflight a stock item before amending it',
       request: {
         method: 'OPTIONS',
         path: '/stock/brk-9',
-        headers: { origin: ALLOWED_ORIGIN, 'access-control-request-method': 'GET' },
+        headers: { origin: ALLOWED_ORIGIN, 'access-control-request-method': 'PATCH' },
       },
       expected: {
         status: 204,
         headers: {
-          allow: STOCK_ALLOWED_METHODS,
+          allow: null,
           'access-control-allow-origin': ALLOWED_ORIGIN,
-          'access-control-allow-methods': STOCK_ALLOWED_METHODS,
+          'access-control-allow-methods': 'PATCH, GET, HEAD, PUT, DELETE, OPTIONS',
           'access-control-allow-headers': CORS_ALLOWED_HEADERS.join(', '),
           'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
         },

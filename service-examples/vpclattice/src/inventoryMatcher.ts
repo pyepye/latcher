@@ -3,7 +3,6 @@ import { BinaryBody, createVPCLatticeMatcher } from '@latcher/vpclattice';
 import { adjustStockLevel } from './handlers/adjustStockLevel.js';
 import { adjustStockOnFloor } from './handlers/adjustStockOnFloor.js';
 import { createStockItem } from './handlers/createStockItem.js';
-import { describeStockItem } from './handlers/describeStockItem.js';
 import { discardStockItem } from './handlers/discardStockItem.js';
 import { exportStockValuation } from './handlers/exportStockValuation.js';
 import { getShelfLabel } from './handlers/getShelfLabel.js';
@@ -47,7 +46,6 @@ inventoryMatcher
   .route(getStockItem)
   .get({ filters: { path: '/stock/available' }, responseSchema: AvailableStockSchema, handler: listAvailableStock })
   .head({ filters: { path: '/stock/:sku' }, handler: headStockItem })
-  .options({ filters: { path: '/stock/:sku' }, handler: describeStockItem })
   .post({ filters: { path: '/stock' }, bodySchema: NewStockItemSchema, handler: createStockItem })
   .put({
     filters: { path: '/stock/:sku' },
