@@ -34,7 +34,6 @@ fulfilment (HTTP API, payload format 2.0 on everything else)
 ├── GET     /inventory/:sku                getStockRecord
 ├── GET     /inventory/:sku/audit          getStockAudit         IAM authorizer
 ├── HEAD    /inventory/:sku                headStockRecord
-├── OPTIONS /inventory/:sku                describeStockOptions
 ├── PUT     /inventory/:sku                adjustStock           simple-response authorizer
 ├── PATCH   /inventory/:sku                reconcileStock        policy-mode authorizer
 ├── DELETE  /inventory/:sku                discardStockRecord
@@ -59,17 +58,17 @@ failure path each matcher has. They also cover all three payload formats API Gat
 | REST API payload | The `orders` API, normalised by `apiGatewayV1Adapter` |
 | HTTP API payload 1.0 | The `/dispatch` routes, normalised by the same V1 adapter |
 | HTTP API payload 2.0 | Every other `fulfilment` route, normalised by `apiGatewayV2Adapter` |
-| `method` filter on a route | GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS |
+| `method` filter on a route | GET, POST, PUT, PATCH, DELETE and HEAD |
 | `path` filter | Path params, two params in one path, and a literal outranking a param |
 | `custom` filter on a route | `amendOrderOnFloor` reads a header the schemas never see |
 | `defineRoute` | Thirteen routes, including every route that takes a `custom` |
-| Convenience methods | `get`, `post`, `put`, `patch`, `delete`, `head` and `options`, one route each |
+| Convenience methods | `get`, `post`, `put`, `patch`, `delete` and `head`, one route each |
 | `querySchema` | `getOrder` coerces `page` to a number |
 | `bodySchema` | `createOrder`, `amendOrder`, `bookConsignment`, `adjustStock`, `reconcileStock` |
 | `responseSchema` | `quoteCarrierRate` returns a price its own schema rejects |
 | Matcher middleware | `logRequest`, `logSocketEvent` and `logAuthorizerAttempt`, one per matcher |
 | Route middleware | `withOrderContext` logs, `requireDispatchRole` throws, `withAuditTrail` reads the result |
-| CORS | An origin function, credentials, exposed headers, an automatic preflight, and a registered `options()` route that wins |
+| CORS | An origin function, credentials, exposed headers, and an automatic preflight |
 | Multi-value headers and query | A repeated query param on all three payload formats, and a repeated header on both adapters |
 | HEAD responses | `headStockRecord` builds a body and the matcher strips it |
 | Auth from a TOKEN authorizer | `createOrder` sits behind `staffAuth`, a `lambdaAuth` preset whose schema reads the context |
@@ -183,9 +182,9 @@ Two `ERROR` records are the matcher reporting a handler that had already run:
 - `Unhandled error processing HTTP request` carries `Carrier palletline rejected the booking`. That
   is the error the handler threw. The matcher logs its message and leaves it out of the 500 body.
 
-Seven requests reach the worker with no `Handling API request` line:
+Eight requests reach the worker with no `Handling API request` line:
 
-- The two automatic preflights and the request to `/nowhere` match no route, and are answered before
+- The three automatic preflights and the request to `/nowhere` match no route, and are answered before
   any middleware runs.
 - The four schema failures do match a route. The matcher validates the query and the body before it
   builds the middleware chain, and a request that fails either one gets no further.
@@ -219,7 +218,6 @@ The rest of the log is one line per handler:
 - `Stock audit read` carries the `accountId` and `userArn` API Gateway resolved the signature to.
 - `Stock record checked` is the HEAD route. It builds the same response as the GET route and the
   matcher strips the body.
-- `Stock options described` is the registered `options()` route answering a preflight itself.
 - `Stock adjusted` carries `auth` as `{ type: 'lambda', context: {} }`. The simple-response authorizer
   answers with a boolean, so it has no context to pass on.
 - `Stock reconciled` carries `authorizerContext` with `costCentre` and `shift`.

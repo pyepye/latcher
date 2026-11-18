@@ -5,7 +5,6 @@ import { amendOrder } from './handlers/amendOrder.js';
 import { amendOrderOnFloor } from './handlers/amendOrderOnFloor.js';
 import { bookConsignment } from './handlers/bookConsignment.js';
 import { createOrder } from './handlers/createOrder.js';
-import { describeStockOptions } from './handlers/describeStockOptions.js';
 import { discardStockRecord } from './handlers/discardStockRecord.js';
 import { getConsignment } from './handlers/getConsignment.js';
 import { getConsignmentLabel } from './handlers/getConsignmentLabel.js';
@@ -23,17 +22,19 @@ import { redirectRetiredSku } from './handlers/redirectRetiredSku.js';
 import { uploadOrderManifest } from './handlers/uploadOrderManifest.js';
 import { logRequest } from './middleware/logRequest.js';
 import { staffAuth, stockAdjustmentAuth } from './utils/auth.js';
-import { ALLOWED_ORIGIN_SUFFIX, CORS_ALLOWED_HEADERS, CORS_MAX_AGE_SECONDS } from './utils/constants.js';
+import { ALLOWED_ORIGIN_SUFFIX, CHANNEL_HEADER, STAFF_ID_HEADER, STAFF_ROLE_HEADER } from './utils/constants.js';
 import { NewOrderSchema, OrderAmendmentSchema, OrderSchema, StockAdjustmentSchema } from './utils/schemas.js';
+
+const PREFLIGHT_MAX_AGE_SECONDS = 600;
 
 export const apiMatcher = createAPIGatewayMatcher({
   middleware: [logRequest],
   cors: {
     origin: (origin) => (origin.endsWith(ALLOWED_ORIGIN_SUFFIX) ? origin : undefined),
-    allowedHeaders: CORS_ALLOWED_HEADERS,
+    allowedHeaders: ['authorization', 'content-type', STAFF_ID_HEADER, STAFF_ROLE_HEADER, CHANNEL_HEADER],
     exposedHeaders: ['x-order-version', 'x-stock-quantity'],
     credentials: true,
-    maxAge: CORS_MAX_AGE_SECONDS,
+    maxAge: PREFLIGHT_MAX_AGE_SECONDS,
   },
 });
 
@@ -63,7 +64,6 @@ apiMatcher
   .route(getStockRecord)
   .route(getStockAudit)
   .head({ filters: { path: '/inventory/:sku' }, handler: headStockRecord })
-  .options({ filters: { path: '/inventory/:sku' }, handler: describeStockOptions })
   .put({
     filters: { path: '/inventory/:sku' },
     auth: stockAdjustmentAuth,

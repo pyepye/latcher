@@ -457,7 +457,7 @@ await call(
 );
 
 await call(
-  'HTTP 2.0 answer a preflight from the registered OPTIONS route',
+  'HTTP 2.0 answer a stock preflight automatically',
   `${httpUrl}/inventory/brk-9`,
   {
     method: 'OPTIONS',
@@ -468,11 +468,10 @@ await call(
     },
   },
   {
-    status: 200,
+    status: 204,
     headers: {
-      allow: 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS',
       'access-control-allow-methods': 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS',
-      'access-control-allow-headers': 'content-type, x-staff-id, x-staff-role, x-channel, authorization',
+      'access-control-allow-headers': 'authorization, content-type, x-staff-id, x-staff-role, x-channel',
       'access-control-max-age': '600',
     },
   },
@@ -489,7 +488,7 @@ await call(
     status: 204,
     headers: {
       'access-control-allow-methods': 'GET, OPTIONS',
-      'access-control-allow-headers': 'content-type, x-staff-id, x-staff-role, x-channel',
+      'access-control-allow-headers': 'authorization, content-type, x-staff-id, x-staff-role, x-channel',
       'access-control-max-age': '600',
     },
   },

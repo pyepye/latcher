@@ -29,6 +29,3 @@ export const ALLOWED_ORIGIN_SUFFIX = '.warehouse.example';
 
 // WebSocket route keys with this prefix reach runAdminCommand through its custom filter.
 export const ADMIN_ROUTE_KEY_PREFIX = 'admin';
-
-export const CORS_ALLOWED_HEADERS = ['content-type', STAFF_ID_HEADER, STAFF_ROLE_HEADER, CHANNEL_HEADER];
-export const CORS_MAX_AGE_SECONDS = 600;
