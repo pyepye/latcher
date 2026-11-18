@@ -151,6 +151,9 @@ Single DynamoDB table partitioned by entity prefix:
 - `pk = ORDER#<orderId>`, `sk = ORDER` - order rows: items, status and createdAt.
 - `pk = STOCK#<sku>`, `sk = STOCK` - stock rows: quantity and lowStockThreshold.
 
+A SKU is 1 to 64 letters, digits or hyphens. The request and queue schemas reject other SKUs, which
+keeps the `STOCK#<sku>` key within the DynamoDB partition key limit.
+
 `cdk deploy` seeds three stock rows through an `AwsCustomResource`, so an order has stock to take.
 Each row has a low-stock threshold of 5.
 

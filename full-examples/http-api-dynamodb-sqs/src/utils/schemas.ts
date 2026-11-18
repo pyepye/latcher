@@ -3,8 +3,11 @@ import z from 'zod';
 export const ORDER_PREFIX = 'ORDER#';
 export const STOCK_PREFIX = 'STOCK#';
 
+// 1 to 64 letters, digits or hyphens
+const SkuSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
+
 export const OrderLineSchema = z.object({
-  sku: z.string().min(1),
+  sku: SkuSchema,
   qty: z.number().int().positive(),
 });
 
@@ -38,7 +41,7 @@ export const DbOrderToOrder = DbOrderSchema.transform((row) => ({
 }));
 
 export const StockSchema = z.object({
-  sku: z.string().min(1),
+  sku: SkuSchema,
   quantity: z.number().int(),
   lowStockThreshold: z.number().int().nonnegative(),
 });
@@ -58,7 +61,7 @@ export const DbStockToStock = DbStockSchema.transform((row) => ({
 
 export const DecrementStockMessageSchema = z.object({
   orderId: z.string().min(1),
-  sku: z.string().min(1),
+  sku: SkuSchema,
   qty: z.number().int().positive(),
 });
 
