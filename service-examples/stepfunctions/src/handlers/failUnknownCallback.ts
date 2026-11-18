@@ -6,8 +6,8 @@ import { defineRoute } from '@latcher/stepfunctions';
 import { sfnClient } from '../config.js';
 
 // The fallback for callback tasks. It carries no custom filter and no eventSchema, so it takes any
-// payload with a TaskToken that the routes above it did not claim, and fails the waiting state.
-// Registered last, because the matcher returns the first route that matches.
+// payload with a TaskToken that no more specific route claims, and fails the waiting state.
+// The matcher tries the more specific routes first, whatever the registration order.
 export const failUnknownCallback = defineRoute({
   filters: {
     taskToken: true,

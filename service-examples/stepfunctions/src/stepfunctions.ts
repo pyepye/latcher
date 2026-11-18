@@ -11,8 +11,6 @@ export const stepFunctionsMatcher = createStepFunctionsMatcher({
   middleware: [logTask],
 });
 
-// Order matters: failUnknownCallback matches any payload carrying a TaskToken, so it has to sit
-// after approveFraudReview or it would claim every callback.
 stepFunctionsMatcher
   .route(reserveStock)
   .route(chargePayment)

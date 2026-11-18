@@ -2,7 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import {
   DescribeExecutionCommand,
-  ListStateMachinesCommand,
+  paginateListStateMachines,
   SFNClient,
   StartExecutionCommand,
 } from '@aws-sdk/client-sfn';
@@ -21,8 +21,15 @@ if (!region) {
 
 const sfnClient = new SFNClient({ region });
 
-const { stateMachines } = await sfnClient.send(new ListStateMachinesCommand({ maxResults: 1000 }));
-const stateMachineArn = stateMachines?.find((machine) => machine.name === STATE_MACHINE_NAME)?.stateMachineArn;
+async function findStateMachineArn(): Promise<string | undefined> {
+  for await (const page of paginateListStateMachines({ client: sfnClient }, { maxResults: 1000 })) {
+    const match = page.stateMachines?.find((machine) => machine.name === STATE_MACHINE_NAME);
+    if (match) return match.stateMachineArn;
+  }
+  return undefined;
+}
+
+const stateMachineArn = await findStateMachineArn();
 
 if (!stateMachineArn) {
   throw new Error(`No state machine named ${STATE_MACHINE_NAME} in ${region}. Deploy the stack first.`);

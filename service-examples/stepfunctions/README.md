@@ -29,7 +29,7 @@ filter the matcher has, both request shapes and every failure it can produce.
 | Async `custom` filter | `chargePayment` returns a promise, which the matcher awaits |
 | `taskToken` filter | The four callback branches match on a `TaskToken` in the payload |
 | `taskToken` false | `reserveStock` refuses `AwaitStockReservation`, which carries a `TaskToken` |
-| Route order | `approveFraudReview` declines `AwaitManualRelease`, so `failUnknownCallback` takes it |
+| Specificity order | `approveFraudReview` declines `AwaitManualRelease`, so `failUnknownCallback` takes it |
 | Standard schemas | `eventSchema` on four routes, and none on `failUnknownCallback` |
 | TaskToken stripping | `approveFraudReview` logs that `input` has no `TaskToken` and `event` still does |
 | Matcher middleware | `logTask` runs once per matched route |
@@ -110,7 +110,8 @@ The execution output is the first thing to read. The trigger prints it, and each
   `SendTaskSuccess` rather than from the Lambda response, so the callback completed.
 - `failUnknownCallback` fails with `UnknownCallbackTask` and a `Cause` of
   `No callback route handles manual-release`. The payload carries a `TaskToken` and a task name
-  `approveFraudReview` does not claim. It reaches the fallback route, which is route order at work.
+  `approveFraudReview` does not claim. It reaches the fallback route, because the matcher tries the
+  more specific routes first.
 - `awaitStockReservation` fails the same way, with a `Cause` of
   `No callback route handles reserve-stock`. `reserveStock` claims that task name but sets
   `taskToken` to `false`, so a callback payload goes past it.
