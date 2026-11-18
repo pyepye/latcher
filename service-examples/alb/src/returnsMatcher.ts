@@ -6,7 +6,6 @@ import { checkReturn } from './handlers/checkReturn.js';
 import { checkReturnPickup } from './handlers/checkReturnPickup.js';
 import { countOpenReturns } from './handlers/countOpenReturns.js';
 import { createReturn } from './handlers/createReturn.js';
-import { describeReturn } from './handlers/describeReturn.js';
 import { exportReturnLabels } from './handlers/exportReturnLabels.js';
 import { exportReturnsCsv } from './handlers/exportReturnsCsv.js';
 import { getReturn } from './handlers/getReturn.js';
@@ -52,7 +51,6 @@ returnsMatcher
   .route(getReturn)
   .get({ filters: { path: '/returns/open' }, responseSchema: OpenReturnsSchema, handler: listOpenReturns })
   .head({ filters: { path: '/returns/:returnId' }, handler: checkReturn })
-  .options({ filters: { path: '/returns/:returnId' }, handler: describeReturn })
   .post({ filters: { path: '/returns' }, bodySchema: NewReturnSchema, handler: createReturn })
   .put({
     filters: { path: '/returns/:returnId/note' },

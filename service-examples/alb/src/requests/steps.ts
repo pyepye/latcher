@@ -9,7 +9,6 @@ import {
   DESK_ROLE_HEADER,
   DESK_STATE_HEADER,
   PREFLIGHT_MAX_AGE_SECONDS,
-  RETURN_ALLOWED_METHODS,
   RETURN_VERSION_HEADER,
   RETURNS_DESK_CHANNEL,
   RETURNS_DESK_ROLE,
@@ -438,18 +437,18 @@ export function buildSteps(form: EventForm, targetGroupArn: string, origin: stri
       },
     },
     {
-      name: 'preflight a path with its own OPTIONS route',
+      name: 'preflight a return before amending it',
       request: {
         method: 'OPTIONS',
         path: '/returns/ret-8801',
-        headers: { origin: ALLOWED_ORIGIN, 'access-control-request-method': 'GET' },
+        headers: { origin: ALLOWED_ORIGIN, 'access-control-request-method': 'PATCH' },
       },
       expected: {
         status: 204,
         headers: {
-          allow: RETURN_ALLOWED_METHODS,
+          allow: null,
           'access-control-allow-origin': ALLOWED_ORIGIN,
-          'access-control-allow-methods': RETURN_ALLOWED_METHODS,
+          'access-control-allow-methods': 'PATCH, GET, HEAD, DELETE, OPTIONS',
           'access-control-allow-headers': CORS_ALLOWED_HEADERS.join(', '),
           'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
         },

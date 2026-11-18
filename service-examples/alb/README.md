@@ -17,7 +17,6 @@ both listeners reach the same routes
 ├── GET     /returns/open                    listOpenReturns      literal beats the path param
 ├── GET     /returns/:returnId               getReturn            querySchema, multi-value query
 ├── HEAD    /returns/:returnId               checkReturn          the matcher strips the body
-├── OPTIONS /returns/:returnId               describeReturn       beats the automatic preflight
 ├── POST    /returns                         createReturn         bodySchema
 ├── PUT     /returns/:returnId/note          replaceReturnNote    two route middlewares, gzip body
 ├── PATCH   /returns/:returnId               amendReturnAtDesk    custom filter on x-channel
@@ -52,18 +51,18 @@ supports and every failure path it has.
 | --- | --- |
 | Single-value event form | The port 80 listener, with multi-value headers off |
 | Multi-value event form | The port 8080 listener, with `lambda.multi_value_headers.enabled` set |
-| `method` filter | GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS |
+| `method` filter | GET, POST, PUT, PATCH, DELETE and HEAD |
 | `path` filter | Path params, two params in one path, and a literal outranking a param |
 | `custom` filter | `amendReturnAtDesk` reads a header the schemas never see |
 | `defineRoute` | Fourteen routes, including the one that takes a `custom` |
-| Convenience methods | `get`, `post`, `put`, `patch`, `delete`, `head` and `options`, one route each |
+| Convenience methods | `get`, `post`, `put`, `patch`, `delete` and `head`, one route each |
 | `querySchema` | `getReturn` coerces `page` to a number |
 | `bodySchema` | `createReturn`, `amendReturn`, `amendReturnAtDesk` and `refundReturn`, and `replaceReturnNote` takes `BinaryBody` |
 | `responseSchema` | `listOpenReturns` passes its own schema, and `summariseReturns` and `summariseReturnQueue` fail theirs, one with a bare value and one through `Ok()` |
 | Bare return values | An array and objects, which the matcher answers 200 with a JSON content type |
 | Matcher middleware | `logRequest` runs once per matched request |
 | Route middleware | `withReturnContext` logs, `requireDeskRole` throws, `withDeskClosure` answers without calling `next` |
-| CORS | An origin function, credentials, exposed headers, an automatic preflight, and a registered `options()` route that wins |
+| CORS | An origin function, credentials, exposed headers, and an automatic preflight |
 | `Vary: Origin` | A request with no `Origin` still gets it, because the origin function makes the response depend on one |
 | Multi-value query and headers | A repeated `carrier` and a repeated `x-desk` on both listeners |
 | Query encoding | ALB hands the query string over percent encoded, so `reason` reaches the handler encoded |
@@ -173,14 +172,15 @@ different `stackName`.
 a route. A full run has 70, half on each listener. Its `eventForm` field says which shape the load
 balancer sent, and `targetGroupArn` names the target group it came through.
 
-Eleven requests per listener reach the worker with no `Handling returns request` line:
+Twelve requests per listener reach the worker with no `Handling returns request` line:
 
 - Six fail a schema. The matcher validates the query and the body before the middleware chain runs,
   so a request that fails either one gets no further.
 - Four match no route, and are answered 404 before any middleware runs. One is
   `/reports/returnsXcsv`, which only matches if the dot in the CSV route is not escaped. One is a
   HEAD, and the matcher strips the body off its 404 as well.
-- One is the automatic preflight for `/reports/returns`, which the matcher answers itself.
+- Two are the automatic preflights for `/reports/returns` and `/returns/ret-8801`, which the matcher
+  answers itself.
 
 The rest of the log is one line per handler:
 
@@ -227,7 +227,6 @@ The rest of the log is one line per handler:
   the matcher picks the status and the JSON content type.
 - `Return checked` is the HEAD route. It builds the same response as the GET route and the matcher
   strips the body.
-- `Return options described` is the registered `options()` route answering a preflight itself.
 - `Return created` and `Return withdrawn` are the create and the delete.
 - `Merged return redirected` and `Return under review redirected` are the two redirects.
 - The load balancer expands the relative `Location` both redirects set, so the caller sees an
