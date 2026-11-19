@@ -227,9 +227,6 @@ pnpm -F @latcher/service-example-codepipeline run synth  # render template
 pnpm -F @latcher/service-example-codepipeline run destroy
 ```
 
-That removes the pipeline, both functions, the shared log group and the bucket. The bucket empties
-itself first, and execution history goes with the pipeline.
-
-CDK's own helper leaves one log group behind, named
-`ler-example-codepipeline-CustomS3AutoDeleteObjects` with a random suffix. Delete it by hand if you
-want the account clean.
+That removes the pipeline, both functions, both log groups and the bucket. The bucket empties itself
+first, and execution history goes with the pipeline. The second log group belongs to CDK's own
+auto-delete function.
