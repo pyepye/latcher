@@ -1,17 +1,27 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, CfnResource, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import { Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { LoggingFormat, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { NodejsFunction, type NodejsFunctionProps, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { BlockPublicAccess, Bucket, EventType, ObjectOwnership, StorageClass } from 'aws-cdk-lib/aws-s3';
 import { LambdaDestination } from 'aws-cdk-lib/aws-s3-notifications';
-import type { Construct } from 'constructs';
+import type { Construct, IConstruct } from 'constructs';
 
 // The Glacier restore and the lifecycle rules land hours after the trigger, so the log has to outlive them.
 const LOG_RETENTION = RetentionDays.ONE_WEEK;
+
+const AUTO_DELETE_PROVIDER_ID = 'Custom::S3AutoDeleteObjectsCustomResourceProvider';
+const NOTIFICATIONS_HANDLER_ID = 'BucketNotificationsHandler050a0587b7544547bf325f094a3db834';
+
+interface CdkLambdaLogGroupProps {
+  id: string;
+  handlerPath: string;
+  rolePath: string;
+  logGroupName: string;
+}
 
 const srcDir = fileURLToPath(new URL('../src', import.meta.url));
 const entry = join(srcDir, 'index.ts');
@@ -125,5 +135,56 @@ export class AppStack extends Stack {
     new CfnOutput(this, 'BatchOpsBucketName', { value: batchOpsBucket.bucketName });
     new CfnOutput(this, 'WorkerFunctionArn', { value: workerFn.functionArn });
     new CfnOutput(this, 'BatchJobRoleArn', { value: batchJobRole.roleArn });
+
+    this.attachCdkLambdaLogGroup({
+      id: 'AutoDeleteObjectsLogGroup',
+      handlerPath: `${AUTO_DELETE_PROVIDER_ID}/Handler`,
+      rolePath: `${AUTO_DELETE_PROVIDER_ID}/Role`,
+      logGroupName: `/aws/lambda/${this.stackName}-auto-delete-objects`,
+    });
+    this.attachCdkLambdaLogGroup({
+      id: 'BucketNotificationsLogGroup',
+      handlerPath: `${NOTIFICATIONS_HANDLER_ID}/Resource`,
+      rolePath: `${NOTIFICATIONS_HANDLER_ID}/Role/Resource`,
+      logGroupName: `/aws/lambda/${this.stackName}-bucket-notifications`,
+    });
   }
+
+  // CDK builds this Lambda and its role with no log group option. Lambda delivers the last lines of
+  // a delete after the stack has gone, so the role must not be able to create a log group.
+  private attachCdkLambdaLogGroup({ id, handlerPath, rolePath, logGroupName }: CdkLambdaLogGroupProps): void {
+    const handler = findConstruct(this, handlerPath);
+    const role = findConstruct(this, rolePath);
+    if (!(handler instanceof CfnResource && role instanceof CfnResource)) {
+      throw new Error(`No CDK Lambda at ${handlerPath} with a role at ${rolePath}. CDK may have renamed them.`);
+    }
+
+    const logGroup = new LogGroup(this, id, {
+      logGroupName,
+      retention: LOG_RETENTION,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+
+    handler.addPropertyOverride('LoggingConfig', { LogGroup: logGroup.logGroupName });
+    role.addPropertyDeletionOverride('ManagedPolicyArns');
+    role.addPropertyOverride('Policies', [
+      {
+        PolicyName: 'WriteOwnLogGroup',
+        PolicyDocument: {
+          Version: '2012-10-17',
+          Statement: [
+            { Effect: 'Allow', Action: ['logs:CreateLogStream', 'logs:PutLogEvents'], Resource: logGroup.logGroupArn },
+          ],
+        },
+      },
+    ]);
+  }
+}
+
+function findConstruct(scope: IConstruct, path: string): IConstruct | undefined {
+  let current: IConstruct | undefined = scope;
+  for (const childId of path.split('/')) {
+    current = current?.node.tryFindChild(childId);
+  }
+  return current;
 }
