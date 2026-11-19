@@ -294,10 +294,8 @@ pnpm -F @latcher/service-example-s3 synth  # render template
 pnpm -F @latcher/service-example-s3 destroy
 ```
 
-The three buckets empty themselves first, and the worker's log group goes with the stack. CDK's own
-helper functions leave two log groups behind, one named `ler-example-s3-BucketNotificationsHandler`
-and one named `ler-example-s3-CustomS3AutoDeleteObjects`, both with a random suffix. Delete them by
-hand if you want the account clean.
+The three buckets empty themselves first. Every log group goes with the stack, including the two
+for CDK's own bucket notification and auto-delete functions.
 
 Destroy also leaves the two S3 Batch job records. They are history rather than infrastructure, and
 S3 ages them out after 90 days.
