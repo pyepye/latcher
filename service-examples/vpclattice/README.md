@@ -154,10 +154,10 @@ Take the epoch before you trigger, then export both log groups:
 START=$(($(date +%s) * 1000))
 pnpm -F @latcher/service-example-vpclattice trigger
 
-aws logs filter-log-events --log-group-name /aws/lambda/ler-example-vpclattice-inventory \
-  --start-time $START --output json > /tmp/ler-vpclattice-inventory.json
-aws logs filter-log-events --log-group-name /aws/lambda/ler-example-vpclattice-ordering \
-  --start-time $START --output json > /tmp/ler-vpclattice-ordering.json
+aws logs filter-log-events --log-group-name /aws/lambda/latcher-example-vpclattice-inventory \
+  --start-time $START --output json > /tmp/latcher-vpclattice-inventory.json
+aws logs filter-log-events --log-group-name /aws/lambda/latcher-example-vpclattice-ordering \
+  --start-time $START --output json > /tmp/latcher-vpclattice-ordering.json
 ```
 
 Lines appear within a few seconds. Nothing here retries. A line missing after that is a line the

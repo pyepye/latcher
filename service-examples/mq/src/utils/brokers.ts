@@ -16,11 +16,11 @@ export const PAYMENT_QUEUES = {
 } as const;
 
 export const SECRET_NAMES = {
-  orderBroker: 'ler-example-mq/order-broker',
-  paymentBroker: 'ler-example-mq/payment-broker',
+  orderBroker: 'latcher-example-mq/order-broker',
+  paymentBroker: 'latcher-example-mq/payment-broker',
 } as const;
 
-export const BROKER_USERNAME = 'ler-example';
+export const BROKER_USERNAME = 'latcher-example';
 
 // Amazon MQ takes an alphanumeric password of at least 12 characters, with no comma, colon or
 // equals sign.

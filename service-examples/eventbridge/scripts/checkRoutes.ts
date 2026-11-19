@@ -29,9 +29,9 @@ const {
 } = await import('../src/config.js');
 
 const context = {
-  functionName: 'ler-example-eventbridge-worker',
+  functionName: 'latcher-example-eventbridge-worker',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-eventbridge-worker`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-eventbridge-worker`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 
@@ -205,11 +205,11 @@ const claims: [string, boolean][] = [
   ['the matcher turns an SQS event away', !eventBridgeMatcher.canHandleEvent({ Records: [] })],
   [
     'the matcher turns an envelope with no detail type away',
-    !eventBridgeMatcher.canHandleEvent({ source: 'ler.orders' }),
+    !eventBridgeMatcher.canHandleEvent({ source: 'latcher.orders' }),
   ],
   [
     'the matcher turns an envelope whose detail is not an object away',
-    !eventBridgeMatcher.canHandleEvent({ source: 'ler.orders', 'detail-type': ORDER_PLACED, detail: 'AB-2041' }),
+    !eventBridgeMatcher.canHandleEvent({ source: 'latcher.orders', 'detail-type': ORDER_PLACED, detail: 'AB-2041' }),
   ],
 ];
 

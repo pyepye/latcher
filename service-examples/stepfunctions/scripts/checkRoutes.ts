@@ -15,9 +15,9 @@ const ORDER_ID = 'AB-1029';
 const TASK_TOKEN = 'AAAAKgAAAAIAAAAAAAAAAexample-token';
 
 const context = {
-  functionName: 'ler-example-stepfunctions-worker',
+  functionName: 'latcher-example-stepfunctions-worker',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-stepfunctions-worker`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-stepfunctions-worker`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 

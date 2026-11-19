@@ -10,7 +10,7 @@ import { GetFunctionConfigurationCommand, LambdaClient } from '@aws-sdk/client-l
 
 import { FLEET, fleetFunctionName, RULES, ruleName, type TRule } from '../src/config.js';
 
-const stackName = process.argv[2] ?? 'ler-example-config';
+const stackName = process.argv[2] ?? 'latcher-example-config';
 
 // A client with no region fails at the point of use rather than at construction, so check here.
 const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION;

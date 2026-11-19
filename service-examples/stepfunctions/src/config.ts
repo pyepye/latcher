@@ -12,4 +12,4 @@ export const MANUAL_RELEASE_TASK = 'manual-release';
 export const RECONCILE_LEDGER_TASK = 'reconcile-ledger';
 
 // The trigger script looks the state machine up by this name, so it needs no deploy output.
-export const STATE_MACHINE_NAME = 'ler-example-stepfunctions-orders';
+export const STATE_MACHINE_NAME = 'latcher-example-stepfunctions-orders';

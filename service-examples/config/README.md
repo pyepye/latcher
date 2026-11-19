@@ -133,13 +133,13 @@ printed:
 
 ```bash
 aws configservice describe-compliance-by-config-rule --output table \
-  --query "ComplianceByConfigRules[?starts_with(ConfigRuleName, 'ler-example-config-')]"
-aws logs filter-log-events --log-group-name /aws/lambda/ler-example-config-worker \
-  --start-time <logStartTime> --output json > ~/ler-example-config-worker.json
+  --query "ComplianceByConfigRules[?starts_with(ConfigRuleName, 'latcher-example-config-')]"
+aws logs filter-log-events --log-group-name /aws/lambda/latcher-example-config-worker \
+  --start-time <logStartTime> --output json > ~/latcher-example-config-worker.json
 ```
 
 To read the log rather than parse it, use
-`aws logs tail /aws/lambda/ler-example-config-worker --since 10m --format short`.
+`aws logs tail /aws/lambda/latcher-example-config-worker --since 10m --format short`.
 
 Note: the log group is `/aws/lambda/<stackName>-worker`, so the name changes if you deploy with a
 different `stackName`.
@@ -193,8 +193,10 @@ Each record carries `errorMessage` and a `stackTrace`:
   `issues` name `description`.
 - `Schema validation failed for ruleParameters` appears for two rules. On `timeout-limit` the
   `issues` name `maxTimeoutSeconds`, and on `idle-function-sweep` they name `maxIdleDays`.
-- `No route matched for config rule ler-example-config-confidential-tracing` comes from the matcher.
-- `No route matched for scheduled config rule ler-example-config-cost-report` comes from the matcher.
+- `No route matched for config rule latcher-example-config-confidential-tracing` comes from the
+  matcher.
+- `No route matched for scheduled config rule latcher-example-config-cost-report` comes from the
+  matcher.
 
 The schema and routing failures have no middleware line. The matchers match a route and validate
 before they run any middleware.
@@ -223,7 +225,7 @@ records rather than by distinct request ids.
 | `concurrency-headroom` | daily | account | `checkConcurrencyHeadroom` |
 | `cost-report` | daily | account | none |
 
-Each rule's full name starts with the stack name, such as `ler-example-config-approved-runtime`.
+Each rule's full name starts with the stack name, such as `latcher-example-config-approved-runtime`.
 
 | Function | Runtime | Memory | Description | Tags |
 | --- | --- | --- | --- | --- |

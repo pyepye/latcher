@@ -1,4 +1,4 @@
-export const CLUSTER_SECRET_NAME = 'ler-example-documentdb/cluster';
+export const CLUSTER_SECRET_NAME = 'latcher-example-documentdb/cluster';
 
 export const DATABASES = {
   storefront: 'storefront',

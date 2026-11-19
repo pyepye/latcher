@@ -10,23 +10,23 @@ The steps to run it are in [Prerequisites](#prerequisites), [Permissions](#permi
 and [Deploy](#deploy).
 
 ```
-ler-example-events (custom bus, one rule, four sources)
+latcher-example-events (custom bus, one rule, four sources)
 
-ler.orders
+latcher.orders
 ├── flagHighValueOrder    (custom filter on the order amount)
 ├── processOrder          (source and detail type, route middleware)
 ├── archivePartnerOrder   (account filter, no local event matches it)
 ├── mirrorOrderUpdate     (region filter, no local event matches it)
 └── updateOrder           (account and region filters)
 
-ler.shipping
+latcher.shipping
 ├── routeToLeedsWarehouse (resource filter, no detail schema)
 └── dispatchShipment      (detail type list)
 
-ler.payments
+latcher.payments
 └── settlePaymentLedger   (always throws)
 
-ler.legacy
+latcher.legacy
 └── nothing claims it
 ```
 
@@ -48,7 +48,7 @@ three of its failure paths.
 | Matcher middleware | `logEvent` runs once per event |
 | Route middleware | `withOrderContext` runs only on `processOrder` |
 | Route order | Two pairs share a source and detail type, and the matcher tries the narrow route first |
-| No route matched | A `ler.legacy` event reaches the worker and no route claims it |
+| No route matched | A `latcher.legacy` event reaches the worker and no route claims it |
 | Handler failure | `settlePaymentLedger` throws after its middleware has run |
 | Schema failure | An order placed with no `amount` |
 | Retries | A failed invocation runs three times |
@@ -116,7 +116,7 @@ sees more than one event at a time.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-eventbridge-worker --since 15m --format short > /tmp/ler-eventbridge.log
+aws logs tail /aws/lambda/latcher-example-eventbridge-worker --since 15m --format short > /tmp/latcher-eventbridge.log
 ```
 
 Wait about four minutes after the trigger before exporting. Most events arrive within seconds. The
@@ -154,8 +154,8 @@ Nine invocations fail. Each leaves an `ERROR` record carrying `errorType`, `erro
 - `Schema validation failed for event <id>` is order `AB-2043`, which carries no `amount`. Those three
   attempts have no `Handling EventBridge event` line. The matcher validates the detail before it runs
   any middleware.
-- `No route matched for EventBridge event: ler.legacy / Batch Completed` comes from the matcher. Those
-  three attempts have no `Handling EventBridge event` line either, for the same reason.
+- `No route matched for EventBridge event: latcher.legacy / Batch Completed` comes from the matcher.
+  Those three attempts have no `Handling EventBridge event` line either, for the same reason.
 
 Note: the worker bundle is minified, so `errorType` on the schema failure is the minified class
 name. The record carries the real one as `name`, alongside the Zod `issues`.
@@ -170,15 +170,15 @@ records rather than by distinct request ids.
 
 | Source | Detail type | Filters beyond source and detail type | Route |
 | --- | --- | --- | --- |
-| `ler.orders` | `Order Placed` | `custom` on the amount | `flagHighValueOrder` |
-| `ler.orders` | `Order Placed` | none | `processOrder` |
-| `ler.orders` | `Order Updated` | `account` of the partner | `archivePartnerOrder` |
-| `ler.orders` | `Order Updated` | `region` of `us-*` | `mirrorOrderUpdate` |
-| `ler.orders` | `Order Updated` | `account` and `region` of this stack | `updateOrder` |
-| `ler.shipping` | `Shipment Dispatched` | `resource` of a Leeds warehouse | `routeToLeedsWarehouse` |
-| `ler.shipping` | `Shipment Dispatched`, `Shipment Delayed` | none | `dispatchShipment` |
-| `ler.payments` | `Payment Captured` | none | `settlePaymentLedger` |
-| `ler.legacy` | `Batch Completed` | none | none |
+| `latcher.orders` | `Order Placed` | `custom` on the amount | `flagHighValueOrder` |
+| `latcher.orders` | `Order Placed` | none | `processOrder` |
+| `latcher.orders` | `Order Updated` | `account` of the partner | `archivePartnerOrder` |
+| `latcher.orders` | `Order Updated` | `region` of `us-*` | `mirrorOrderUpdate` |
+| `latcher.orders` | `Order Updated` | `account` and `region` of this stack | `updateOrder` |
+| `latcher.shipping` | `Shipment Dispatched` | `resource` of a Leeds warehouse | `routeToLeedsWarehouse` |
+| `latcher.shipping` | `Shipment Dispatched`, `Shipment Delayed` | none | `dispatchShipment` |
+| `latcher.payments` | `Payment Captured` | none | `settlePaymentLedger` |
+| `latcher.legacy` | `Batch Completed` | none | none |
 
 The rule forwards all four sources, so an unclaimed event still reaches the worker. That is what makes
 the no route path observable.
@@ -219,5 +219,5 @@ again. Four minutes after the last trigger is enough.
 Delete a log group left behind that way by hand:
 
 ```bash
-aws logs delete-log-group --log-group-name /aws/lambda/ler-example-eventbridge-worker
+aws logs delete-log-group --log-group-name /aws/lambda/latcher-example-eventbridge-worker
 ```

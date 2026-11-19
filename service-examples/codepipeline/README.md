@@ -10,7 +10,7 @@ The steps to run it are in [Prerequisites](#prerequisites), [Permissions](#permi
 and [Deploy](#deploy).
 
 ```
-ler-example-codepipeline-release
+latcher-example-codepipeline-release
 ├── verifyReleaseBundle   (deployer, has input artifacts, writes an output artifact)
 ├── startCanaryDeployment (deployer, no continuation token, async custom filter)
 ├── awaitCanaryHealth     (deployer, registered with continuation(), two rounds)
@@ -122,8 +122,8 @@ Once the execution has finished, read what CodePipeline made of each action and 
 to a file:
 
 ```bash
-aws codepipeline list-action-executions --pipeline-name ler-example-codepipeline-release
-aws logs tail /aws/lambda/ler-example-codepipeline-worker --since 15m --format short > worker.log
+aws codepipeline list-action-executions --pipeline-name latcher-example-codepipeline-release
+aws logs tail /aws/lambda/latcher-example-codepipeline-worker --since 15m --format short > worker.log
 ```
 
 The action list is the matcher's other half. Every failure the matcher reports goes out through
@@ -170,7 +170,7 @@ Three `ERROR` records carry the failures. Each one has `errorMessage` and a `sta
 
 - `Rollback target unavailable for job <id>` comes from the handler. That job has a
   `Handling CodePipeline job` line, because the handler ran.
-- `No route matched for CodePipeline job <id> (function: ler-example-codepipeline-deployer)` is
+- `No route matched for CodePipeline job <id> (function: latcher-example-codepipeline-deployer)` is
   `ReconcileLedger`. Its step is claimed by no filter, and it carries an artifact, so
   `rollbackRelease` will not take it either.
 - `UserParameters validation failed for job <id>` is `VerifyRollbackBundle`. That record also carries

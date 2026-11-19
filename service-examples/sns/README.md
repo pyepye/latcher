@@ -120,7 +120,7 @@ minute later, and the delivery failure reaches its topic within seconds of that.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-sns-worker --since 10m --format short > worker.log
+aws logs tail /aws/lambda/latcher-example-sns-worker --since 10m --format short > worker.log
 ```
 
 Widen the window with `--since`, which takes a single unit such as `30m`, `2h` or `1d`. Add `--follow`

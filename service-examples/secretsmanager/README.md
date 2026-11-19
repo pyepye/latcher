@@ -131,7 +131,7 @@ round.
 Wait about 30 seconds for the round to finish, then save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-secretsmanager-worker --since 10m --format short > worker.log
+aws logs tail /aws/lambda/latcher-example-secretsmanager-worker --since 10m --format short > worker.log
 ```
 
 Widen the window with `--since`, which takes a single unit such as `30m`, `2h` or `1d`. Add
@@ -204,7 +204,7 @@ carries no error field at all. Count the `ERROR` records instead, which have `er
 | `legacy/ftp-password` | never finishes | `holdPausedRotation` |
 | `retired/report-token` | stops on `createSecret` | none |
 
-The table drops the `ler-example-secretsmanager/` prefix that every secret name carries.
+The table drops the `latcher-example-secretsmanager/` prefix that every secret name carries.
 
 All five secrets have a rotation schedule pointing at the worker. The interval is 30 days, so no
 schedule fires during a test, and `rotateImmediatelyOnUpdate` is off so creating one runs no rotation.

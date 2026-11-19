@@ -18,7 +18,7 @@ import {
 
 const REGION = 'eu-west-2';
 const ACCOUNT = '123456789012';
-const CLUSTER_ARN = `arn:aws:kafka:${REGION}:${ACCOUNT}:cluster/ler-example-kafka-cluster/11112222-3333-4444-5555-666677778888-1`;
+const CLUSTER_ARN = `arn:aws:kafka:${REGION}:${ACCOUNT}:cluster/latcher-example-kafka-cluster/11112222-3333-4444-5555-666677778888-1`;
 const BROKER_ONE = `b-1.lerexamplekafka.a1b2c3.c2.kafka.${REGION}.amazonaws.com:9092`;
 const BROKER_TWO = `b-2.lerexamplekafka.a1b2c3.c2.kafka.${REGION}.amazonaws.com:9092`;
 const BOOTSTRAP_SERVERS = `${BROKER_ONE},${BROKER_TWO}`;

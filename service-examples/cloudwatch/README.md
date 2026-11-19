@@ -10,18 +10,18 @@ The steps to run it are in [Prerequisites](#prerequisites), [Permissions](#permi
 and [Deploy](#deploy).
 
 ```
-/ler-example/checkout-api
+/latcher-example/checkout-api
 ├── checkout-errors  → escalateCheckoutFailure  (subscriptionFilter filter)
 └── checkout-traffic → indexCheckoutTraffic     (logGroup filter, registered with dataMessage)
 
-/ler-example/payments-worker and /ler-example/payments-refunds
+/latcher-example/payments-worker and /latcher-example/payments-refunds
 ├── quarantineDeclinedPayment  (logGroup wildcard plus a custom filter)
 └── archivePaymentTraffic      (logGroup wildcard)
 
-/ler-example/audit-trail
+/latcher-example/audit-trail
 └── forwardAuditToSiem         (logGroup and messageType, always throws)
 
-/ler-example/legacy-batch
+/latcher-example/legacy-batch
 └── nothing claims it
 ```
 
@@ -32,8 +32,8 @@ deliveries. Between them they hit every filter the matcher has and both of its f
 
 | Feature | Where |
 | --- | --- |
-| `logGroup` filter | `indexCheckoutTraffic` matches `/ler-example/checkout-api` |
-| `logGroup` wildcard | `quarantineDeclinedPayment` and `archivePaymentTraffic` share `/ler-example/payments-*` |
+| `logGroup` filter | `indexCheckoutTraffic` matches `/latcher-example/checkout-api` |
+| `logGroup` wildcard | `quarantineDeclinedPayment` and `archivePaymentTraffic` share `/latcher-example/payments-*` |
 | `subscriptionFilter` filter | `escalateCheckoutFailure` matches the filter named `checkout-errors` |
 | `messageType` filter | `indexCheckoutTraffic` is registered with `dataMessage`, and `forwardAuditToSiem` names both types |
 | `custom` filter | `quarantineDeclinedPayment` reads the log events for a declined payment |
@@ -41,7 +41,7 @@ deliveries. Between them they hit every filter the matcher has and both of its f
 | Route middleware | `withIncidentContext` runs only on the checkout error route |
 | Route order | An error delivery matches two routes, and the first registered one takes it |
 | Several events per delivery | The checkout group sends four log lines to one invocation |
-| No route matched | `/ler-example/legacy-batch` is subscribed and no route claims it |
+| No route matched | `/latcher-example/legacy-batch` is subscribed and no route claims it |
 | Handler failure | `forwardAuditToSiem` throws after its middleware has run |
 | Retries | A failed delivery runs three times |
 
@@ -107,7 +107,7 @@ works with no teardown in between.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-cloudwatch-worker --since 15m --format short > /tmp/ler-cloudwatch.log
+aws logs tail /aws/lambda/latcher-example-cloudwatch-worker --since 15m --format short > /tmp/latcher-cloudwatch.log
 ```
 
 Wait about four minutes after the trigger before exporting. Deliveries arrive within seconds. The
@@ -140,9 +140,9 @@ Four invocations succeed:
 Six invocations fail. Each leaves an `ERROR` record carrying `errorType`, `errorMessage` and a
 `stackTrace`. There are two distinct messages, one per failing delivery, three attempts each:
 
-- `SIEM endpoint unreachable for /ler-example/audit-trail` comes from the handler. Those three
+- `SIEM endpoint unreachable for /latcher-example/audit-trail` comes from the handler. Those three
   attempts have a `Handling log delivery` line, because the middleware ran before the handler threw.
-- `No route matched for log group /ler-example/legacy-batch` comes from the matcher. Those three
+- `No route matched for log group /latcher-example/legacy-batch` comes from the matcher. Those three
   attempts have no `Handling log delivery` line. The matcher matches a route before it runs any
   middleware.
 
@@ -156,12 +156,12 @@ records rather than by distinct request ids.
 
 | Log group | Subscription filter | Pattern | Route |
 | --- | --- | --- | --- |
-| `/ler-example/checkout-api` | `checkout-errors` | `?"ERROR" ?"FATAL"` | `escalateCheckoutFailure` |
-| `/ler-example/checkout-api` | `checkout-traffic` | everything | `indexCheckoutTraffic` |
-| `/ler-example/payments-worker` | `payments-traffic` | everything | `quarantineDeclinedPayment` |
-| `/ler-example/payments-refunds` | `refunds-traffic` | everything | `archivePaymentTraffic` |
-| `/ler-example/audit-trail` | `audit-traffic` | everything | `forwardAuditToSiem` |
-| `/ler-example/legacy-batch` | `legacy-traffic` | everything | none |
+| `/latcher-example/checkout-api` | `checkout-errors` | `?"ERROR" ?"FATAL"` | `escalateCheckoutFailure` |
+| `/latcher-example/checkout-api` | `checkout-traffic` | everything | `indexCheckoutTraffic` |
+| `/latcher-example/payments-worker` | `payments-traffic` | everything | `quarantineDeclinedPayment` |
+| `/latcher-example/payments-refunds` | `refunds-traffic` | everything | `archivePaymentTraffic` |
+| `/latcher-example/audit-trail` | `audit-traffic` | everything | `forwardAuditToSiem` |
+| `/latcher-example/legacy-batch` | `legacy-traffic` | everything | none |
 
 Two filters is the CloudWatch Logs maximum for one log group. The checkout group carries a pair, so a
 single `ERROR` line arrives twice under two different filter names.

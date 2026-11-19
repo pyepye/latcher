@@ -24,9 +24,9 @@ const ACCOUNT = '123456789012';
 const REGION = 'eu-west-2';
 
 const context = {
-  functionName: 'ler-example-cloudwatch-worker',
+  functionName: 'latcher-example-cloudwatch-worker',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-cloudwatch-worker`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-cloudwatch-worker`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 

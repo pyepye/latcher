@@ -6,12 +6,12 @@ import { buildSteps, type Expected, type PayloadVersion, type Step } from '../sr
 
 const ACCOUNT = '123456789012';
 const REGION = 'eu-west-2';
-const CALLER_PRINCIPAL = `arn:aws:sts::${ACCOUNT}:assumed-role/ler-example-vpclattice-ordering/session`;
+const CALLER_PRINCIPAL = `arn:aws:sts::${ACCOUNT}:assumed-role/latcher-example-vpclattice-ordering/session`;
 
 const context = {
-  functionName: 'ler-example-vpclattice-inventory',
+  functionName: 'latcher-example-vpclattice-inventory',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-vpclattice-inventory`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-vpclattice-inventory`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 

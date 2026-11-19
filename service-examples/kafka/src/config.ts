@@ -1,8 +1,8 @@
 // Values the stack, the worker and the producer all need. The CDK stack imports this file, so
 // nothing here may read the worker's environment.
 
-export const WORKER_FUNCTION_NAME = 'ler-example-kafka-worker';
-export const PRODUCER_FUNCTION_NAME = 'ler-example-kafka-producer';
+export const WORKER_FUNCTION_NAME = 'latcher-example-kafka-worker';
+export const PRODUCER_FUNCTION_NAME = 'latcher-example-kafka-producer';
 
 export const ORDERS_TOPIC = 'orders';
 export const PAYMENTS_TOPIC = 'payments';

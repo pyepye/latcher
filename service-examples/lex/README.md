@@ -120,7 +120,7 @@ valid. Lex then calls the fulfilment hook in the same turn.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-lex-worker --since 10m --format short > /tmp/ler-lex.log
+aws logs tail /aws/lambda/latcher-example-lex-worker --since 10m --format short > /tmp/latcher-lex.log
 ```
 
 Everything is synchronous. There are no retries and no dead letter queue. Give CloudWatch about 20

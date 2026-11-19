@@ -26,9 +26,9 @@ const REGION = 'eu-west-2';
 const API_ID = 'tzt4abcdefghjklmnopqrstuvw';
 
 const context = {
-  functionName: 'ler-example-appsync-worker',
+  functionName: 'latcher-example-appsync-worker',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-appsync-worker`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-appsync-worker`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 

@@ -22,7 +22,7 @@ import { CHALLENGE_ANSWER, LEGACY_PASSWORD, simulatorEmail } from '../src/utils/
 const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? process.env.CDK_DEFAULT_REGION;
 if (!region) throw new Error('Set AWS_REGION to the region the stack is deployed in.');
 
-const stackName = process.argv[2] ?? 'ler-example-cognito';
+const stackName = process.argv[2] ?? 'latcher-example-cognito';
 
 const cognito = new CognitoIdentityProviderClient({ region });
 const cloudFormation = new CloudFormationClient({ region });

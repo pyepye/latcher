@@ -1,6 +1,6 @@
 // The stack creates exactly these secrets, and the rotate and purge scripts take no arguments
 // because they read the names from here.
-export const SECRET_NAME_PREFIX = 'ler-example-secretsmanager';
+export const SECRET_NAME_PREFIX = 'latcher-example-secretsmanager';
 
 export const SECRET_NAMES = {
   paymentsApiToken: `${SECRET_NAME_PREFIX}/payments/api-token`,

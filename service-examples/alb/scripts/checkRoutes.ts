@@ -7,18 +7,18 @@ const ACCOUNT = '123456789012';
 const REGION = 'eu-west-2';
 
 const TARGET_GROUP_ARNS: Record<EventForm, string> = {
-  'single-value': `arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT}:targetgroup/ler-example-alb-single/50dc6c495c0c9188`,
-  'multi-value': `arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT}:targetgroup/ler-example-alb-multi/9f4bd2a10c3e7701`,
+  'single-value': `arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT}:targetgroup/latcher-example-alb-single/50dc6c495c0c9188`,
+  'multi-value': `arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT}:targetgroup/latcher-example-alb-multi/9f4bd2a10c3e7701`,
 };
 
 // The in-process expectations are the response the matcher built, so no step compares against this.
 // It stands in for the listener the caller reached.
-const LISTENER_ORIGIN = `http://ler-example-alb.${REGION}.elb.amazonaws.com`;
+const LISTENER_ORIGIN = `http://latcher-example-alb.${REGION}.elb.amazonaws.com`;
 
 const context = {
-  functionName: 'ler-example-alb-worker',
+  functionName: 'latcher-example-alb-worker',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-alb-worker`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-alb-worker`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 

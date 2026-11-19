@@ -1,7 +1,7 @@
 import type { Artifact, CodePipelineEvent, Context } from 'aws-lambda';
 
-const DEPLOYER = 'ler-example-codepipeline-deployer';
-const NOTIFIER = 'ler-example-codepipeline-notifier';
+const DEPLOYER = 'latcher-example-codepipeline-deployer';
+const NOTIFIER = 'latcher-example-codepipeline-notifier';
 
 // environment.ts reads the function names once, at import, and throws when either is missing. The
 // logger builds itself on the first call. Both have to be settled before the matcher loads.

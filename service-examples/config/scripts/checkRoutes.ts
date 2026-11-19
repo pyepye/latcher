@@ -1,6 +1,6 @@
 import type { Context } from 'aws-lambda';
 
-const STACK = 'ler-example-config';
+const STACK = 'latcher-example-config';
 const ACCOUNT = '123456789012';
 const OTHER_ACCOUNT = '210987654321';
 const REGION = 'eu-west-2';

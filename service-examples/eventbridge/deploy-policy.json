@@ -46,7 +46,7 @@
       "Sid": "RemoveStrayWorkerLogGroup",
       "Effect": "Allow",
       "Action": "logs:DeleteLogGroup",
-      "Resource": "arn:aws:logs:*:*:log-group:/aws/lambda/ler-example-eventbridge-worker*"
+      "Resource": "arn:aws:logs:*:*:log-group:/aws/lambda/latcher-example-eventbridge-worker*"
     }
   ]
 }

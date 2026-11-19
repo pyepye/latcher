@@ -177,8 +177,8 @@ Wait two minutes after publishing, so the failures have drained, then save both 
 file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-mq-order-worker --since 15m --format short > order-worker.log
-aws logs tail /aws/lambda/ler-example-mq-payment-worker --since 15m --format short > payment-worker.log
+aws logs tail /aws/lambda/latcher-example-mq-order-worker --since 15m --format short > order-worker.log
+aws logs tail /aws/lambda/latcher-example-mq-payment-worker --since 15m --format short > payment-worker.log
 ```
 
 Widen the window with `--since`, which takes a single unit such as `30m`, `2h` or `1d`. The workers

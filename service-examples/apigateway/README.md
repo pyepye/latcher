@@ -159,8 +159,8 @@ API Gateway invokes the Lambda once per request, so no invocation here holds mor
 Save both log groups to one file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-apigateway-worker --since 10m --format short > /tmp/ler-apigateway.log
-aws logs tail /aws/lambda/ler-example-apigateway-authorizer --since 10m --format short >> /tmp/ler-apigateway.log
+aws logs tail /aws/lambda/latcher-example-apigateway-worker --since 10m --format short > /tmp/latcher-apigateway.log
+aws logs tail /aws/lambda/latcher-example-apigateway-authorizer --since 10m --format short >> /tmp/latcher-apigateway.log
 ```
 
 Lines appear within a few seconds. Nothing here retries, so a line that is missing after that is a

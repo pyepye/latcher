@@ -122,7 +122,7 @@ Note: a new event source mapping does not start reading for up to a minute. The 
 Wait about a minute, then save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-kafka-worker --since 15m --format short > worker.log
+aws logs tail /aws/lambda/latcher-example-kafka-worker --since 15m --format short > worker.log
 ```
 
 The wait is for the failure topic. A failing record uses its retries first, and Lambda writes to

@@ -7,7 +7,7 @@ import { albRequest, listenerOrigin, type RequestResult } from './albRequest.js'
 const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? process.env.CDK_DEFAULT_REGION;
 if (!region) throw new Error('Set AWS_REGION to the region the stack is deployed in.');
 
-const stackName = process.argv[2] ?? 'ler-example-alb';
+const stackName = process.argv[2] ?? 'latcher-example-alb';
 
 const cloudFormation = new CloudFormationClient({ region });
 

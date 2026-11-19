@@ -142,7 +142,7 @@ pnpm -F @latcher/service-example-s3 run trigger
 ```
 
 The script reads the stack outputs itself, so it takes no arguments. Pass a stack name if you deployed
-under one other than `ler-example-s3`.
+under one other than `latcher-example-s3`.
 
 It writes 22 notification events and then creates the batch job. Two notification events are meant to
 fail, and three of the eight batch tasks are.
@@ -177,7 +177,7 @@ Save the worker logs to a file outside this directory, because `biome check` tri
 file that sits in it:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-s3-worker --since 15m --format short > ~/s3-worker.log
+aws logs tail /aws/lambda/latcher-example-s3-worker --since 15m --format short > ~/s3-worker.log
 ```
 
 Lambda retries a failed asynchronous invocation twice, which spreads each failure over about three

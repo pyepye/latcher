@@ -126,7 +126,7 @@ not need `AWS_REGION` set.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-kinesis-worker --since 15m --format short > worker.log
+aws logs tail /aws/lambda/latcher-example-kinesis-worker --since 15m --format short > worker.log
 ```
 
 Widen the window with `--since`, which takes a single unit such as `30m`, `2h` or `1d`. The worker logs

@@ -3,7 +3,7 @@ import { DeleteObjectsCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/c
 
 // CloudFormation cannot delete a bucket with objects in it, and Config writes to this one. The destroy
 // script runs this first.
-const stackName = process.env.STACK_NAME ?? 'ler-example-config';
+const stackName = process.env.STACK_NAME ?? 'latcher-example-config';
 
 // A client with no region fails at the point of use rather than at construction, so check here.
 const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION;

@@ -158,8 +158,8 @@ Take the epoch before you trigger, then export the worker log:
 START=$(($(date +%s) * 1000))
 pnpm -F @latcher/service-example-alb trigger
 
-aws logs filter-log-events --log-group-name /aws/lambda/ler-example-alb-worker \
-  --start-time $START --output json > /tmp/ler-alb-worker.json
+aws logs filter-log-events --log-group-name /aws/lambda/latcher-example-alb-worker \
+  --start-time $START --output json > /tmp/latcher-alb-worker.json
 ```
 
 Lines appear within a few seconds. Nothing here retries. A line missing after that is a line the run

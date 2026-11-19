@@ -7,7 +7,7 @@ import { messageGroups } from './utils/messages.js';
 
 const TOPICS = [ORDERS_TOPIC, PAYMENTS_TOPIC, FAILED_RECORDS_TOPIC];
 
-const kafka = new Kafka({ clientId: 'ler-example-kafka-producer', brokers: BOOTSTRAP_SERVERS.split(',') });
+const kafka = new Kafka({ clientId: 'latcher-example-kafka-producer', brokers: BOOTSTRAP_SERVERS.split(',') });
 
 // The event source mappings reach the cluster before anything is produced, so a topic may already
 // exist by the time this runs. Creating it again is a no-op, and the partition count is checked

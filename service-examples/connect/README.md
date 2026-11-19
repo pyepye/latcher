@@ -10,7 +10,7 @@ The steps to run it are in [Prerequisites](#prerequisites), [Permissions](#permi
 and [Deploy](#deploy).
 
 ```
-ler-example-connect-support (Amazon Connect contact flow)
+latcher-example-connect-support (Amazon Connect contact flow)
 ├── escalateToSupervisor   (custom filter: priority parameter, wins over every step route)
 ├── greetChatCustomer      (chat, initiationMethod exact)
 ├── lookupOrder            (api, channel list)
@@ -148,7 +148,7 @@ ordering inside a batch.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-connect-worker --since 10m --format short > /tmp/ler-connect.log
+aws logs tail /aws/lambda/latcher-example-connect-worker --since 10m --format short > /tmp/latcher-connect.log
 ```
 
 Everything is synchronous and there is no dead letter queue. Give CloudWatch about 20 seconds after

@@ -128,7 +128,7 @@ The execution output is the first thing to read. The trigger prints it, and each
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-stepfunctions-worker --since 10m --format short > worker.log
+aws logs tail /aws/lambda/latcher-example-stepfunctions-worker --since 10m --format short > worker.log
 ```
 
 Widen the window with `--since`, which takes a single unit such as `30m`, `2h` or `1d`. The worker

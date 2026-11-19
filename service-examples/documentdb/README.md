@@ -153,8 +153,8 @@ To start again, tear the stack down and deploy it again (see [Tear down](#tear-d
 Wait about a minute after the seed run, then save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-documentdb-worker --since 15m --format short > /tmp/documentdb-worker.log
-aws logs filter-log-events --log-group-name /aws/lambda/ler-example-documentdb-worker \
+aws logs tail /aws/lambda/latcher-example-documentdb-worker --since 15m --format short > /tmp/documentdb-worker.log
+aws logs filter-log-events --log-group-name /aws/lambda/latcher-example-documentdb-worker \
   --start-time $(($(date +%s) - 900))000 > /tmp/documentdb-worker.json
 ```
 

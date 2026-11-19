@@ -110,8 +110,8 @@ CDK outputs include `ApplicantsPoolId`, `ApplicantsClientId`, `StaffPoolId`, `St
 pnpm -F @latcher/service-example-cognito trigger
 ```
 
-Pass a stack name as the first argument if you deployed with one other than `ler-example-cognito`.
-Set `AWS_REGION` first, because the script fails without it.
+Pass a stack name as the first argument if you deployed with one other than
+`latcher-example-cognito`. Set `AWS_REGION` first, because the script fails without it.
 
 Every username carries a run id, so running the command twice in a row works with no teardown in
 between. The script prints one line per step and throws on the first result that does not match.
@@ -128,7 +128,7 @@ reset. That wait can take up to 90 seconds.
 Save the worker logs to a file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-cognito-worker --since 15m --format short > /tmp/worker.log
+aws logs tail /aws/lambda/latcher-example-cognito-worker --since 15m --format short > /tmp/worker.log
 ```
 
 Wait about 30 seconds after the script finishes for the last lines to land. Export once and work

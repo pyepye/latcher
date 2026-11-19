@@ -4,7 +4,7 @@ import { AppStack } from '../lib/app-stack.js';
 
 const app = new App();
 
-const stackName = app.node.tryGetContext('stackName') ?? 'ler-example-cognito';
+const stackName = app.node.tryGetContext('stackName') ?? 'latcher-example-cognito';
 
 new AppStack(app, stackName, {
   env: {

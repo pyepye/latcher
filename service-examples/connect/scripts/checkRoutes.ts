@@ -13,9 +13,9 @@ const ACCOUNT = '123456789012';
 const REGION = 'eu-west-2';
 
 const context = {
-  functionName: 'ler-example-connect-worker',
+  functionName: 'latcher-example-connect-worker',
   awsRequestId: 'check-routes',
-  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:ler-example-connect-worker`,
+  invokedFunctionArn: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:latcher-example-connect-worker`,
   getRemainingTimeInMillis: () => 10_000,
 } as unknown as Context;
 

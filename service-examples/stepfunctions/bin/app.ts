@@ -4,7 +4,7 @@ import { AppStack } from '../lib/app-stack.js';
 
 const app = new App();
 
-const stackName = app.node.tryGetContext('stackName') ?? 'ler-example-stepfunctions';
+const stackName = app.node.tryGetContext('stackName') ?? 'latcher-example-stepfunctions';
 
 new AppStack(app, stackName, {
   env: {

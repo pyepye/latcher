@@ -17,7 +17,7 @@ import { MAX_UPLOAD_BYTES, s3Client } from '../src/config.js';
 import { runArchiveJob } from './batchJob.js';
 import { readStackOutputs } from './stack.js';
 
-const stackName = process.argv[2] ?? process.env.STACK_NAME ?? 'ler-example-s3';
+const stackName = process.argv[2] ?? process.env.STACK_NAME ?? 'latcher-example-s3';
 
 const SMALL_DOCUMENT = 'A scanned page.';
 const OVERSIZED_DOCUMENT = 'x'.repeat(MAX_UPLOAD_BYTES + 1);

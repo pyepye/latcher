@@ -178,8 +178,8 @@ comments throw, and the other two still come back.
 Save both log groups to one file:
 
 ```bash
-aws logs tail /aws/lambda/ler-example-appsync-worker --since 10m --format short > /tmp/ler-appsync.log
-aws logs tail /aws/lambda/ler-example-appsync-authorizer --since 10m --format short >> /tmp/ler-appsync.log
+aws logs tail /aws/lambda/latcher-example-appsync-worker --since 10m --format short > /tmp/latcher-appsync.log
+aws logs tail /aws/lambda/latcher-example-appsync-authorizer --since 10m --format short >> /tmp/latcher-appsync.log
 ```
 
 Lines appear within a few seconds. Nothing here retries, so a line that is missing after that is a

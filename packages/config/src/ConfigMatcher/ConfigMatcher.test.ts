@@ -888,7 +888,7 @@ suite('ConfigMatcher.canHandleEvent', () => {
 
 // Values below are taken from events AWS Config delivered to the service example
 suite('delivered event shapes', () => {
-  const lambdaArn = 'arn:aws:lambda:eu-west-2:739650895623:function:ler-example-config-report-builder';
+  const lambdaArn = 'arn:aws:lambda:eu-west-2:739650895623:function:latcher-example-config-report-builder';
 
   const deletedLambdaItem = {
     relatedEvents: [],
@@ -902,8 +902,8 @@ suite('delivered event shapes', () => {
     awsAccountId: '739650895623',
     configurationItemStatus: 'ResourceDeleted',
     resourceType: 'AWS::Lambda::Function',
-    resourceId: 'ler-example-config-report-builder',
-    resourceName: 'ler-example-config-report-builder',
+    resourceId: 'latcher-example-config-report-builder',
+    resourceName: 'latcher-example-config-report-builder',
     ARN: lambdaArn,
     awsRegion: 'eu-west-2',
     availabilityZone: null,
@@ -921,9 +921,9 @@ suite('delivered event shapes', () => {
     awsAccountId: '739650895623',
     configurationItemStatus: 'ResourceDiscovered',
     resourceType: 'AWS::S3::Bucket',
-    resourceId: 'ler-example-config-probebucket90ff141f-qeghkewxe8en',
-    resourceName: 'ler-example-config-probebucket90ff141f-qeghkewxe8en',
-    ARN: 'arn:aws:s3:::ler-example-config-probebucket90ff141f-qeghkewxe8en',
+    resourceId: 'latcher-example-config-probebucket90ff141f-qeghkewxe8en',
+    resourceName: 'latcher-example-config-probebucket90ff141f-qeghkewxe8en',
+    ARN: 'arn:aws:s3:::latcher-example-config-probebucket90ff141f-qeghkewxe8en',
     awsRegion: 'eu-west-2',
     availabilityZone: 'Regional',
     configurationStateMd5Hash: '',
@@ -951,9 +951,9 @@ suite('delivered event shapes', () => {
       ...(ruleParameters === undefined ? {} : { ruleParameters }),
       resultToken: 'result-token',
       eventLeftScope: invokingEvent.messageType === 'ConfigurationItemChangeNotification',
-      executionRoleArn: 'arn:aws:iam::739650895623:role/ler-example-config-RecorderRole',
+      executionRoleArn: 'arn:aws:iam::739650895623:role/latcher-example-config-RecorderRole',
       configRuleArn: 'arn:aws:config:eu-west-2:739650895623:config-rule/config-rule-ekfflz',
-      configRuleName: 'ler-example-config-memory-limit',
+      configRuleName: 'latcher-example-config-memory-limit',
       configRuleId: 'config-rule-ekfflz',
       accountId: '739650895623',
       evaluationMode: 'DETECTIVE',
@@ -1036,7 +1036,7 @@ suite('delivered event shapes', () => {
     );
 
     await expect(matcher.handleEvent(deletion(), context())).rejects.toThrow(
-      'No route matched for config rule ler-example-config-memory-limit',
+      'No route matched for config rule latcher-example-config-memory-limit',
     );
   });
 
@@ -1045,7 +1045,7 @@ suite('delivered event shapes', () => {
     const matcher = createConfigMatcher().route(defineRoute({ filters: {} }).handle(handler));
     const relationship = {
       resourceId: null,
-      resourceName: 'ler-example-config-CheckoutApiFnServiceRole',
+      resourceName: 'latcher-example-config-CheckoutApiFnServiceRole',
       resourceType: 'AWS::IAM::Role',
       name: 'Is associated with ',
     };
