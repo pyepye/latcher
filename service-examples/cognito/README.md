@@ -116,7 +116,7 @@ Set `AWS_REGION` first, because the script fails without it.
 Every username carries a run id, so running the command twice in a row works with no teardown in
 between. The script prints one line per step and throws on the first result that does not match.
 
-Five of the calls are meant to fail. The script asserts the error each one returns, so a clean exit
+Six of the calls are meant to fail. The script asserts the error each one returns, so a clean exit
 means the failure paths behaved as well as the successful ones.
 
 One step waits on the log. Cognito never hands a real reset code to the caller, so the script reads
@@ -165,18 +165,20 @@ The applicant pool produces:
 - `Sign-in allowed` three times and `Sign-in completed` five times. Pre authentication runs four
   times and one of those throws. The invited applicant's new password flow completes authentication
   twice.
-- `Sign-in token claims added` five times. The ID token carries `programme` and `tokenSource`, which
+- `Sign-in token claims added` four times. The ID token carries `programme` and `tokenSource`, which
   is `claimsOverrideDetails` taking effect, and the trigger script asserts both claims.
 - `Refresh token claims added` once, with no sign-in lines around it, because a refresh runs neither
   authentication trigger.
-- `Auth challenge decided` four times, `Auth challenge created` twice and `Auth challenge answered`
-  twice. Each custom auth round is decide, create, answer, decide.
+- `Auth challenge decided` five times, `Auth challenge created` twice and `Auth challenge answered`
+  twice. Each custom auth round is decide, create, answer, decide. The withdrawn applicant's round
+  stops at the first decide with `failAuthentication: true`, so custom auth cannot get round
+  `blockWithdrawnApplicant`.
 - `answerCorrect: true` then `issueTokens: true` for the right answer. The wrong answer gives
   `answerCorrect: false` then `failAuthentication: true`, and the caller a `NotAuthorizedException`.
 - `Legacy applicant migrated` twice, once for a sign-in and once for a password reset. The sign-in
   returns tokens for a user who never signed up.
-- `Reset message left in place` once, for the migrated user's reset code. That is the one message source the
-  single source route takes ahead of the family route.
+- `Reset message left in place` once, for the migrated user's reset code. That is the one message
+  source the single source route takes ahead of the family route.
 - `Cognito default message left in place` seven times across six sources: two sign-ups, a resent code,
   an email verification, an email change and two admin invitations.
 
@@ -195,8 +197,8 @@ Four records are errors:
 Read `errorMessage` rather than `errorType` on those records. The bundle is minified, so a matcher
 error class arrives as a two character `errorType` with its real name in `name`.
 
-The wrong custom auth answer is the one failure with no error record. Failing authentication is a
-value the handler returns rather than a throw.
+The wrong custom auth answer and the withdrawn applicant's custom auth are the two failures with no
+error record. Failing authentication is a value the handler returns rather than a throw.
 
 Note: an invocation whose handler threw still reports a `status` of `success` in its
 `platform.report` line. Count the `ERROR` records instead.

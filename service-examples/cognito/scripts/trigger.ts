@@ -436,6 +436,16 @@ await expectFailure('custom auth with a wrong answer', 'Incorrect username or pa
   ),
 );
 
+await expectFailure('withdrawn applicant custom auth', 'Incorrect username or password', () =>
+  cognito.send(
+    new InitiateAuthCommand({
+      ClientId: applicantsClientId,
+      AuthFlow: 'CUSTOM_AUTH',
+      AuthParameters: { USERNAME: withdrawn },
+    }),
+  ),
+);
+
 const migrated = await cognito.send(
   new InitiateAuthCommand({
     ClientId: applicantsClientId,
