@@ -1,14 +1,14 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, CfnResource, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import { Artifact, Pipeline, PipelineType } from 'aws-cdk-lib/aws-codepipeline';
 import { LambdaInvokeAction, S3SourceAction, S3Trigger } from 'aws-cdk-lib/aws-codepipeline-actions';
 import { LoggingFormat, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { NodejsFunction, type NodejsFunctionProps, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { BlockPublicAccess, Bucket } from 'aws-cdk-lib/aws-s3';
-import type { Construct } from 'constructs';
+import type { Construct, IConstruct } from 'constructs';
 
 import {
   CANARY_STEP,
@@ -19,6 +19,15 @@ import {
   SOURCE_ACTION_NAME,
   VERIFY_STEP,
 } from '../src/config.js';
+
+const AUTO_DELETE_PROVIDER_ID = 'Custom::S3AutoDeleteObjectsCustomResourceProvider';
+
+interface CdkLambdaLogGroupProps {
+  id: string;
+  handlerPath: string;
+  rolePath: string;
+  logGroupName: string;
+}
 
 const BUNDLE_NAME = 'checkout-service';
 const ENVIRONMENT = 'staging';
@@ -177,5 +186,50 @@ export class AppStack extends Stack {
     new CfnOutput(this, 'ReleaseBucketName', { value: releaseBucket.bucketName });
     new CfnOutput(this, 'PipelineName', { value: pipeline.pipelineName });
     new CfnOutput(this, 'WorkerLogGroupName', { value: workerLogGroup.logGroupName });
+
+    this.attachCdkLambdaLogGroup({
+      id: 'AutoDeleteObjectsLogGroup',
+      handlerPath: `${AUTO_DELETE_PROVIDER_ID}/Handler`,
+      rolePath: `${AUTO_DELETE_PROVIDER_ID}/Role`,
+      logGroupName: `/aws/lambda/${this.stackName}-auto-delete-objects`,
+    });
   }
+
+  // CDK builds this Lambda and its role with no log group option. Lambda delivers the last lines of
+  // a delete after the stack has gone, so the role must not be able to create a log group.
+  private attachCdkLambdaLogGroup({ id, handlerPath, rolePath, logGroupName }: CdkLambdaLogGroupProps): void {
+    const handler = findConstruct(this, handlerPath);
+    const role = findConstruct(this, rolePath);
+    if (!(handler instanceof CfnResource && role instanceof CfnResource)) {
+      throw new Error(`No CDK Lambda at ${handlerPath} with a role at ${rolePath}. CDK may have renamed them.`);
+    }
+
+    const logGroup = new LogGroup(this, id, {
+      logGroupName,
+      retention: RetentionDays.ONE_DAY,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+
+    handler.addPropertyOverride('LoggingConfig', { LogGroup: logGroup.logGroupName });
+    role.addPropertyDeletionOverride('ManagedPolicyArns');
+    role.addPropertyOverride('Policies', [
+      {
+        PolicyName: 'WriteOwnLogGroup',
+        PolicyDocument: {
+          Version: '2012-10-17',
+          Statement: [
+            { Effect: 'Allow', Action: ['logs:CreateLogStream', 'logs:PutLogEvents'], Resource: logGroup.logGroupArn },
+          ],
+        },
+      },
+    ]);
+  }
+}
+
+function findConstruct(scope: IConstruct, path: string): IConstruct | undefined {
+  let current: IConstruct | undefined = scope;
+  for (const childId of path.split('/')) {
+    current = current?.node.tryFindChild(childId);
+  }
+  return current;
 }
