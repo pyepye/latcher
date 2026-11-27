@@ -41,6 +41,7 @@
     "test:coverage": "#vitest run --coverage",
     "lint": "biome check src",
     "lint:fix": "biome check --write src",
+    "check:package": "publint && attw --pack .",
     "clean": "rm -rf dist"
   },
   "keywords": [

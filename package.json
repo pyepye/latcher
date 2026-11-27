@@ -10,12 +10,15 @@
     "lint:fix": "biome check --write packages",
     "format": "biome format --write packages",
     "clean": "pnpm -r clean",
-    "knip": "knip"
+    "knip": "knip",
+    "check:packages": "pnpm -r --filter './packages/*' run check:package"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "catalog:",
     "@types/node": "catalog:",
     "knip": "^5.83.1",
+    "publint": "^0.3.25",
     "tsup": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
