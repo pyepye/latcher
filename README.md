@@ -183,3 +183,8 @@ If your Lambda handles a single event source in a single way, you probably don't
 - **HTTP-only Lambdas** - Dedicated HTTP frameworks like Express, Hono and Fastify have richer ecosystems for middleware, auth and templating
 - **Performance-critical Lambdas with simple logic** - The matcher iterates through registered matchers via `canHandleEvent` checks and applies middleware chains. For ultra-simple Lambdas where every millisecond counts, a direct handler avoids this overhead
 - **One Lambda per event source** - If you intentionally map one Lambda to one event source for isolated scaling, permissions or deployment, there's nothing to route between
+
+
+## License
+
+[MIT](LICENSE)

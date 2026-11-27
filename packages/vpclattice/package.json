@@ -35,7 +35,8 @@
     "vpc-lattice",
     "serverless"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "Matt Pye",
   "engines": {
     "node": ">=22"
   },
