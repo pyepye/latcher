@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "description": "Amazon Connect handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/matchers/ConnectMatcher",
+  "bugs": "https://github.com/pyepye/latcher/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pyepye/latcher.git",
+    "directory": "packages/connect"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -17,6 +23,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "tsc": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json --noEmit && tsup",
