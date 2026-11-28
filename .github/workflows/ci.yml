@@ -62,7 +62,14 @@ jobs:
       - run: pnpm lint
       - run: pnpm knip
 
-      - run: bash .github/scripts/runChanged.sh lint check:package
+      - name: Lint changed projects
+        run: bash .github/scripts/runChanged.sh lint
+        env:
+          RUN_ALL: ${{ needs.changes.outputs.all }}
+          BASE_REF: ${{ github.base_ref }}
+
+      - name: Check changed packages with publint and attw
+        run: bash .github/scripts/runChanged.sh check:package
         env:
           RUN_ALL: ${{ needs.changes.outputs.all }}
           BASE_REF: ${{ github.base_ref }}
@@ -93,7 +100,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
 
-      - run: bash .github/scripts/runChanged.sh test
+      - name: Test changed projects
+        run: bash .github/scripts/runChanged.sh test
         env:
           RUN_ALL: ${{ needs.changes.outputs.all }}
           BASE_REF: ${{ github.base_ref }}
