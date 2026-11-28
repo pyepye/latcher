@@ -83,8 +83,6 @@ For usage details, check the individual READMEs linked in the table.
 | AWS Config | Custom Rule | [`@latcher/config`](packages/config/README.md) | `ConfigMatcher` | [README](packages/config/README.md) |
 | AWS Config | Scheduled Rule | [`@latcher/config`](packages/config/README.md) | `ConfigScheduledMatcher` | [README](packages/config/README.md) |
 | AWS CodeCommit | Repository trigger | [`@latcher/codecommit`](packages/codecommit/README.md) | `CodeCommitMatcher` | [README](packages/codecommit/README.md) |
-| AWS CloudFormation | Custom Resource | [`@latcher/cloudformation`](packages/cloudformation/README.md) | `CloudFormationMatcher` | [README](packages/cloudformation/README.md) |
-| AWS IoT Core | Rules Engine action | [`@latcher/iot`](packages/iot/README.md) | `IoTMatcher` | [README](packages/iot/README.md) |
 
 
 ## Quick start

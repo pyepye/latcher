@@ -581,31 +581,6 @@ importers:
         specifier: 'catalog:'
         version: 4.0.18(@types/node@24.10.13)(jiti@2.6.1)(tsx@4.21.0)
 
-  packages/cloudformation:
-    dependencies:
-      '@latcher/base':
-        specifier: workspace:^
-        version: link:../base
-    devDependencies:
-      '@latcher/testing':
-        specifier: workspace:*
-        version: link:../testing
-      '@types/aws-lambda':
-        specifier: 'catalog:'
-        version: 8.10.160
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.10.13
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 4.0.18(vitest@4.0.18(@types/node@24.10.13)(jiti@2.6.1)(tsx@4.21.0))
-      tsup:
-        specifier: 'catalog:'
-        version: 8.5.1(jiti@2.6.1)(postcss@8.5.28)(supports-color@7.2.0)(tsx@4.21.0)(typescript@5.9.3)
-      vitest:
-        specifier: 'catalog:'
-        version: 4.0.18(@types/node@24.10.13)(jiti@2.6.1)(tsx@4.21.0)
-
   packages/cloudwatch:
     dependencies:
       '@latcher/base':
@@ -894,31 +869,6 @@ importers:
       '@standard-schema/spec':
         specifier: 'catalog:'
         version: 1.1.0
-    devDependencies:
-      '@latcher/testing':
-        specifier: workspace:*
-        version: link:../testing
-      '@types/aws-lambda':
-        specifier: 'catalog:'
-        version: 8.10.160
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.10.13
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 4.0.18(vitest@4.0.18(@types/node@24.10.13)(jiti@2.6.1)(tsx@4.21.0))
-      tsup:
-        specifier: 'catalog:'
-        version: 8.5.1(jiti@2.6.1)(postcss@8.5.28)(supports-color@7.2.0)(tsx@4.21.0)(typescript@5.9.3)
-      vitest:
-        specifier: 'catalog:'
-        version: 4.0.18(@types/node@24.10.13)(jiti@2.6.1)(tsx@4.21.0)
-
-  packages/iot:
-    dependencies:
-      '@latcher/base':
-        specifier: workspace:^
-        version: link:../base
     devDependencies:
       '@latcher/testing':
         specifier: workspace:*

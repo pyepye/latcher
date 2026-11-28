@@ -23,7 +23,6 @@ type SupportedAWSServices =
   | 'step-functions'
   | 'codepipeline'
   | 'codecommit'
-  | 'cloudformation'
   | 'config'
   | 'cognito'
   | 'appsync'
@@ -151,12 +150,6 @@ const filterPillsMap: Record<SupportedAWSServices, FilterPill> = {
     short: 'CodeCommit',
     service: 'codecommit',
     link: '/matchers/CodeCommitMatcher',
-  },
-  cloudformation: {
-    name: 'AWS CloudFormation',
-    short: 'CloudFormation',
-    service: 'cloudformation',
-    link: '/matchers/CloudFormationMatcher',
   },
   config: {
     name: 'AWS Config',
@@ -385,14 +378,6 @@ export const packages: PackageEntry[] = [
     services: ['codecommit'],
     details: 'AWS CodeCommit - Repository trigger',
     link: '/matchers/CodeCommitMatcher',
-  },
-  {
-    icons: ['cloudformation'],
-    name: 'CloudFormationMatcher',
-    package: '@latcher/cloudformation',
-    services: ['cloudformation'],
-    details: 'AWS CloudFormation - Custom Resource',
-    link: '/matchers/CloudFormationMatcher',
   },
   {
     icons: ['config'],

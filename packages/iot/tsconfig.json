@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.build.json",
-  "compilerOptions": {
-    "composite": true,
-    "types": ["vitest/globals", "node"]
-  },
-  "exclude": ["node_modules", "dist"],
-  "references": [{ "path": "../base" }, { "path": "../testing" }]
-}
