@@ -88,6 +88,23 @@ jobs:
 
       - name: Stage every package on npm
         run: |
+          log="$RUNNER_TEMP/stage.log"
           for tarball in tarballs/*.tgz; do
-            npm stage publish "$tarball" --ignore-scripts
+            for attempt in 1 2 3 4 5 6; do
+              if npm stage publish "$tarball" --ignore-scripts > "$log" 2>&1; then
+                cat "$log"
+                break
+              fi
+              cat "$log"
+              if grep -q 'code E409' "$log"; then
+                echo "$tarball is already staged or published"
+                break
+              fi
+              if ! grep -q 'code E429' "$log" || [ "$attempt" = 6 ]; then
+                exit 1
+              fi
+              echo "Rate limited, waiting $attempt minutes"
+              sleep $((attempt * 60))
+            done
+            sleep 10
           done
