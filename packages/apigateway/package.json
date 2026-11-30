@@ -1,6 +1,6 @@
 {
   "name": "@latcher/apigateway",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "API Gateway handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/packages?search=apigateway",
   "bugs": "https://github.com/pyepye/latcher/issues",
@@ -56,8 +56,8 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@latcher/http": "workspace:*",
-    "@aws-sdk/client-apigatewaymanagementapi": "catalog:"
+    "@aws-sdk/client-apigatewaymanagementapi": "catalog:",
+    "@latcher/http": "workspace:*"
   },
   "peerDependencies": {
     "@latcher/base": "workspace:^",

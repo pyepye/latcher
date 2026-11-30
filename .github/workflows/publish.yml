@@ -89,7 +89,7 @@ jobs:
       - name: Stage every package on npm
         run: |
           log="$RUNNER_TEMP/stage.log"
-          for tarball in tarballs/*.tgz; do
+          for tarball in ./tarballs/*.tgz; do
             for attempt in 1 2 3 4 5 6; do
               if npm stage publish "$tarball" --ignore-scripts > "$log" 2>&1; then
                 cat "$log"

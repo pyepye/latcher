@@ -1,6 +1,6 @@
 {
   "name": "@latcher/http",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Abstract HTTP handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/packages",
   "bugs": "https://github.com/pyepye/latcher/issues",
