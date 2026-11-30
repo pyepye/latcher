@@ -1,6 +1,6 @@
 {
   "name": "@latcher/lex",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Amazon Lex handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/matchers/LexMatcher",
   "bugs": "https://github.com/pyepye/latcher/issues",

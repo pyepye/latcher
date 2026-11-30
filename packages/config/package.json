@@ -1,6 +1,6 @@
 {
   "name": "@latcher/config",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "AWS Config handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/packages?search=config",
   "bugs": "https://github.com/pyepye/latcher/issues",

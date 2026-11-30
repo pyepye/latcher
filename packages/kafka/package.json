@@ -1,6 +1,6 @@
 {
   "name": "@latcher/kafka",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Apache Kafka handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/matchers/KafkaMatcher",
   "bugs": "https://github.com/pyepye/latcher/issues",
