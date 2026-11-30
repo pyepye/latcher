@@ -1,6 +1,6 @@
 {
   "name": "@latcher/dynamodb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DynamoDB Stream handler for latcher",
   "homepage": "https://pyepye.github.io/latcher/matchers/DynamoDBMatcher",
   "bugs": "https://github.com/pyepye/latcher/issues",
@@ -58,8 +58,8 @@
     "@aws-sdk/util-dynamodb": "catalog:"
   },
   "peerDependencies": {
-    "@latcher/base": "workspace:^",
     "@aws-sdk/client-dynamodb": "catalog:",
+    "@latcher/base": "workspace:^",
     "@standard-schema/spec": "catalog:"
   },
   "devDependencies": {

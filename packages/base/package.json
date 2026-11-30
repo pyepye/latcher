@@ -1,6 +1,6 @@
 {
   "name": "@latcher/base",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Dispatches AWS Lambda events to source-specific matchers",
   "homepage": "https://pyepye.github.io/latcher/",
   "bugs": "https://github.com/pyepye/latcher/issues",
